@@ -23,7 +23,7 @@ Thumbs.db
 # Do NOT track raw data
 data/raw/
 !data/raw/README.md
-!data/raw/config/*.csv
+!data/raw/*.csv
 
 # Do NOT track GGIR directories in data/processed, only referent data frame
 data/processed/
