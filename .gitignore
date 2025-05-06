@@ -1,0 +1,56 @@
+# RStudio project files
+.Rproj.user/
+*.Rproj
+.Rhistory
+.RData
+.Ruserdata
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Logs and temporary files
+*.log
+*.out
+*.aux
+*.toc
+*~
+*.bak
+*.tmp
+
+# === DATA MANAGEMENT ===
+# Do NOT track raw data
+data/raw/
+!data/raw/README.md
+!data/raw/config/*.csv
+
+# Allow key processed data
+!data/processed/part4_nightsummary_sleep_full_reference.csv
+!data/processed/README.md
+
+# Results (can regenerate)
+results/
+!results/README.md
+
+# Figures or generated plots
+*.png
+*.jpg
+*.jpeg
+*.svg
+*.pdf
+
+# Paper build artifacts
+paper/*.pdf
+paper/*.docx
+paper/*.tex
+
+# R Markdown & knitr artifacts
+*.utf8.md
+*.knit.md
+cache/
+*.Rout
+
+# Configuration files
+secrets.yml
+config/*.yml
+!config/params.yml
