@@ -24,7 +24,8 @@ data/raw/
 !data/raw/README.md
 !data/raw/config/*.csv
 
-# Allow key processed data
+# Do NOT track GGIR directories in data/processed, only referent data frame
+data/processed/
 !data/processed/part4_nightsummary_sleep_full_reference.csv
 !data/processed/README.md
 
