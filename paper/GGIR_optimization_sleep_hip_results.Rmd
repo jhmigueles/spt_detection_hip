@@ -1,0 +1,1184 @@
+---
+title: |
+  Optimization of sleep period time detection algorithms for hip accelerometer data.
+subtitle: ""
+date: "(authors in random order)"
+author:
+  - Jairo H Migueles:
+      email: jairo@jhmigueles.com
+      institute: [ugr, ki]
+      correspondence: false
+  - Vincent T van Hees:
+      institute: [accelting]
+      correspondence: false
+  - Claas Lendt:
+      institute: [cologne]
+      correspondence: false
+  - Michael J Stein:
+      institute: [regensburg]
+      correspondence: false
+  - Michael F Leitzmann:
+      institute: [regensburg]
+      correspondence: false
+  - Hansjoerg Baurecht:
+      institute: [regensburg]
+      correspondence: false
+institute:
+  - ugr: Department of Physical Education and Sports, Faculty of Sport Sciences, Sport and Health University Research Institute (iMUDS), University of Granada, Granada, Spain.
+  - ki: Department of Global Public Health, Karolinska Institutet, Stockholm, Sweden.
+  - accelting: Accelting, Almere, The Netherlands.
+  - cologne: Institute of Movement Therapy and Movement-oriented Prevention and Rehabilitation, German Sport University Cologne, Cologne, Germany
+  - regensburg: Department of Epidemiology and Preventive Medicine, University of Regensburg, Regensburg, Germany
+toc: false
+output:
+ bookdown::word_document2:
+    number_sections: false
+    table_caption: false 
+    toc: false
+    pandoc_args:
+      - --csl=extras/the-lancet.csl
+      - --citation-abbreviations=extras/abbreviations.json
+      - --filter=pandoc-crossref
+      - --lua-filter=extras/scholarly-metadata.lua
+      - --lua-filter=extras/author-info-blocks.lua
+      - --reference-doc=extras/Reference_Document.docx
+bibliography: "extras/RJreferences.bib"
+---
+
+```{r setup, include = FALSE}
+# PACKAGES
+library(crosstable)
+library(flextable)
+library(GGIR)
+library(rBayesianOptimization)
+library(ggplot2)
+library(dplyr)
+library(patchwork)
+library(tidyr)
+library(corrplot)
+library(broom)
+library(officedown)
+library(scales)  
+library(patchwork)
+library(stringr)
+
+
+# default formatting of tables
+set_flextable_defaults(font.size = 9,
+                       table_align = "left",
+                       table.layout = "autofit")
+
+# default formatting for figures
+colors = c("#004D40", "#FFC107", "#D81B60") # color palette friendly for color-blind
+
+# helper functions for text
+meanLoA = function(x) sprintf("Mean = %.2f, LoA = [%.2f, %.2f]",
+                              mean(x), mean(x) - 1.96*sd(x),
+                              mean(x) + 1.96*sd(x))
+
+# objects
+evalData = NULL
+
+```
+
+\newpage
+
+# Updates
+
+## 2025-05-??
+
+1.  Re-run optimization using:
+    -   Nested cross-validation to decide hyperparameters (HDCZA_threshold)
+    -   Split training data into training and validation, then run full validation
+2.  Organize and document functions and scripts for GitHub repository
+
+## 2025-04-20
+
+1.  Updates in evaluation analyses:
+    -   Fixed: Evaluation dataset only includes nights with sleeplog (wrist), AND detected with HDCZA and HorAngle, respectively. Previous version only filted based on sleeplog.
+    -   Added: Table with quantification of nights with high errors.
+    -   Added: Evaluation of dataset now includes age and sex for all participants (there were missing data in previous version).
+    -   Revised: Linear models replaced by linear mixed models using ID as random effects.
+2.  Added visualization of nights with including 3 examples.
+
+## 2025-03-31
+
+1.  Ignore non-wear of a duration inferior to 3h during night (i.e., 23h to 6h)
+
+2.  Correlations of age and sex with HDCZA and HorAngle performance
+
+3.  Updated evaluation analyses
+
+## 2025-03-12
+
+1.  Fixed mistake in calculations, i.e., `anglethreshold` and `timethreshold` were not being used, so that they did not affect the RMSE but still they were in the optimization routine. Now they are correctly handled.
+
+2.  **Revised parameter bounds:** Mainly `HDCZA_threshold` using single number and those which best parameters chosen very close to bounds (anglethrehsold, timethreshold, spt_min_block, spt_max_gap_dur).
+
+3.  Increase number of iterations in the optimization, now 50 + 100
+
+4.  Cross-validation to explore stability in the selection of parameters:
+
+    -   Leave random selection of 25% files out
+    -   4 iterations
+
+5.  In the evaluation analyses, `fraction_night_invalid < 0.33`
+
+\newpage
+
+# Introduction
+
+## Previous methods in literature:
+
+Articles proposing algorithms (count data):
+
+-   <https://pubmed.ncbi.nlm.nih.gov/27652717/>
+
+-   <https://pubmed.ncbi.nlm.nih.gov/24727999/>
+
+-   <https://pubmed.ncbi.nlm.nih.gov/25202840/>
+
+Articles testing/using algorithms:
+
+-   <https://pubmed.ncbi.nlm.nih.gov/29701486/>
+
+-   <https://pubmed.ncbi.nlm.nih.gov/27152185/>
+
+Articles on GGIR methods for sleep:
+
+-   <https://pubmed.ncbi.nlm.nih.gov/26569414/>
+
+-   <https://pubmed.ncbi.nlm.nih.gov/30154500/>
+
+-   <https://pubmed.ncbi.nlm.nih.gov/33420133/>
+
+# Aim
+
+To optimize the HDCZA and the HorAngle algorithms to detect the sleep period time (SPT) window using data collected with hip-worn accelerometers.
+
+# Methods
+
+## Study Population
+
+Data for this study were derived from the baseline assessments of two clinical trials: ActiveBrains and ACTIBATE trials.[@Cadenas-Sánchez2016; @Sanchez-Delgado2015] The ActiveBrains trial included 109 children aged 8–12 years with overweight or obesity (41% girls), while the ACTIBATE trial enrolled 194 sedentary young adults aged 18–35 years (65% women). For algorithm optimization, a random 60% (n = 181) subset of hip–wrist accelerometer data pairs were selected from each cohort. The remaining 40% data pairs (n = 122) were used as the test set for the final evaluation of the performance of the algorithms.
+
+Written informed consent was obtained from all participants in the ACTIBATE trial and from the parents or legal guardians of the children in ActiveBrains. Both trials were approved by the Ethics Committee of the University of Granada and were registered at ClinicalTrials.gov (ActiveBrains: NCT02295072; ACTIBATE: NCT02365129).
+
+## Accelerometer data collection and processing
+
+In both studies, participants were instructed to parallely wear two ActiGraph GT3X+ accelerometers (ActiGraph, Pensacola, Florida, US) for 7 consecutive days and 6 nights, one positioned on the right hip and the other on the non-dominant wrist. Throughout the monitoring period, participants were instructed to maintain a sleep diary, recording sleep onset and wake-up times. All accelerometers were configured to collect data at a 100 Hz frequency, with the ActiGraph's idle sleep mode disabled.
+
+Raw accelerations were downloaded via the ActiLife v.6.13.3 software (ActiGraph, Pensacola, Florida) into .gt3x files and processed in the open-source R package GGIR version 3.2-1.[@migueles2019] For the optimization of the parameters, some modifications to the GGIR R package functionality were necessary to allow for the modification of several hard-coded parameters related with the sleep analysis, the version used for this can be found at <https://github.com/wadpac/GGIR/tree/issue1295_more_control_for_haspt>. The acceleration data processing pipeline in GGIR included: (i) calibration of the raw accelerations; (ii) detection of non-wear time; (iii) calculation of the Euclidean Norm Minus One *G* with negative values rounded to zero (ENMO) of the raw accelerations and the angles of each accelerometer's axis relative to the horizontal plane over 5-second epochs; (iv) detection of the SPT.
+
+The detection of the SPT window in GGIR is conducted at three stages, as can be found in the GGIR documentation website (<https://wadpac.github.io/GGIR/>), chapters 8, 9, and 10. In brief:
+
+1.  Detection of Sustained Inactivity Bouts (SIB) over the sleep detection window (i.e., 12pm to 12pm the next day, or 6pm to 6pm in the case that the participant seems to wake-up after noon). For this, we used the algorithm proposed by van Hees et al. (2015),[@van2015] which looks for periods of 'timethreshold' minutes in which the angle of the z-axis does not change by more than 'anglethreshold' degrees. 
+
+2.  Identification of time windows that guide the eventual sleep detection, referred to as guider window. The following guiders are used in this study:
+
+-   **Sleeplog:** sleep onset and wake-up time as reported by study participants are used as the guider window.
+
+-   **HDCZA:** this algorithm was designed for studies with wrist-worn accelerometer data in which no sleep log is available.[@van2018] In short, steps 1-6 attempt to classify time periods with limited change in posture, defined as those in which angle variability is below its 'HDCZA_threshold' (i.e., rest blocks). Next, step 7 extracts rest blocks longer than 'spt_min_block' minutes. Step 8 merges rest blocks separated by gaps shorter than 'spt_max_gap_dur' minutes and with gap/rest ratio lower than 'spt_max_gap_ratio'. Step 9 looks for the longest resulting rest block in the day, which represents the guider window.
+
+-   **HorAngle:** algorithm designed for hip-worn accelerometer data, by looking for the longest period in the sleep detection window in which the trunk is in a horizontal position. For this, we specified which of the acclerometer's axes was in line with the participants' longitudinal axis (i.e., spine). Then, the algorithm identifies when this axis is in a horizontal position, i.e., between -'HorAngle_threshold' and +'HorAngle_threshold' degrees. Next, the algorithm follows the exact same steps 7 to 9 as the HDCZA algorithm.
+
+3.  Identification of the overlap between the windows identified in step 1 and step 2 to define the SPT window. In brief, SIBs overlapping with the guider window are considered to be part of the SPT, with the first and last overlapping SIBs indicating the sleep onset and wake-up times. 
+
+Wrist accelerometer data guided by sleep logs were used as referent method as this approach has already demonstrated its validity and it is widely used in GGIR. And the parameters mentioned above were optimized for the HDCZA and the HorAngle algorithm applied to the hip accelerometer data. The parameters' definition and their configuration for each algorithm can be found in Table \@ref(tab:tabParameters).
+
+Since our purpose was to optimize the detection of the SPT-window and we did not have any referent estimate for the SIBs, we adapted the GGIR function to classify the full day as SIB (i.e., anglethreshold = 100, timethreshold = 1, ignorenonwear = FALSE, relyonguider = TRUE). Therefore, the guider window in step 2 by the HDCZA or the HorAngle algorithm represents the detected SPT-window.
+
+## Statistics
+
+Participant characteristics were summarized using mean and standard deviation.
+
+For the evaluation of the algorithms, GGIR sleep output data were cleaned to retain only referent nights for which sleep logs were used as guiders. Additionally, nights with more than one-third of the sleep window marked as invalid (e.g., non-wear time) either in wrist (referent) or hip data were excluded from all analyses.
+
+### Optimization of Parameters for Sleep Detection Algorithms
+
+To optimize hyperparameters for the sleep detection algorithms (HDCZA and HorAngle), we employed a nested Bayesian optimization approach implemented in R.
+
+A 60/40 stratified split by project was used to divide the data into training (60%) and test (40%) sets, ensuring proportional representation from the ActiveBrains and the ACTIBATE studies. The training set was used for hyperparameter optimization, and the test set was held out for final evaluation of model performance.
+
+Due to the complexity and size of the parameter space, exhaustive grid search was computationally unfeasible. Instead, we used the "ParBayesianOptimization" R package to perform Bayesian optimization,[@ParBayesianOptimization] which efficiently explores the parameter space via surrogate modeling and acquisition functions.
+
+#### HDCZA Optimization
+
+For the HDCZA algorithm, we first performed 3-fold cross-validation within the training set to compare two sets of bounds for the "HDCZA_threshold" parameter and other sleep window tuning parameters ("spt_min_block", "spt_max_gap_dur", "spt_max_gap_ratio"). The performance metric used during optimization was the root mean square error (RMSE) between algorithm-estimated and reference sleep onset and wake-up times:
+
+$$
+\text{RMSE} = \sqrt{\frac{\text{(onset error)}^2 + \text{(wake error)}^2}{2}}
+$$
+
+For each fold and bound combination, we performed 8 random initializations followed by 20 optimization iterations. The best-performing bound set was selected for final optimization on the full training data (10 initial points, 50 iterations).
+
+#### HorAngle Optimization
+
+For the HorAngle algorithm, only a single optimization round was performed on the full training set, using a defined set of bounds. The same performance metric (RMSE) and optimization configuration (10 initial points, 50 iterations) were used.
+
+Both optimization routines used the Expected Improvement (EI) acquisition function to guide search. Search spaces for the parameters in both routines were:
+
+-   HDCZA_threshold: 0.001 to 0.5 and 0.13 to 0.7 were tested in the cross-validation
+-   HorAngle_threshold: 40 to 70 degrees
+-   spt_min_block: 10 to 60 minutes
+-   spt_max_gap_dur: 20 to 90 minutes
+-   spt_max_gap_ratio: 0 to 1
+
+#### Evaluation Function
+
+The evaluation function used during optimization and testing followed these steps:
+
+1.  **Data Loading**: Loads GGIR milestone data corresponding to each participant.
+2.  **Algorithm Application**: Applies either the HDCZA or HorAngle algorithm with the current parameter set.
+3.  **Reference Matching**: Matches estimated sleep windows to those derived from wrist-worn accelerometry and sleep diaries.
+4.  **Error Calculation**: Computes absolute errors for sleep onset and wake-up times per night.
+5.  **RMSE Aggregation**: Calculates mean RMSE across all included nights.
+
+### Evaluation of Algorithm Performance
+
+Final model evaluation was performed using the **held-out test dataset** (40% of the full sample), which was not involved in model tuning.
+
+We assessed performance through:
+
+-   **Mean absolute error (MAE)** and **95% confidence intervals** for sleep onset, wake-up time, and sleep period time (SPT) window duration.
+-   **Bland–Altman plots** to assess agreement with reference values.
+-   **Error threshold analysis**, reporting the proportion of nights exceeding error thresholds of 0.5, 1, 2, and 5 hours.
+-   **Linear mixed-effects modeling**, with sleep onset/wake-up errors as outcomes, and age, sex, day type (weekday/weekend), and non-wear fraction as fixed effects; participant ID was included as a random intercept. These models were fit using the `lmer` function from the `lmerTest` R package.[@lmerTest]
+
+\newpage
+
+# Results
+
+**Primary:**
+
+1.  Table: definition of parameters (DONE)
+2.  Figure: optimization of HDCZA parameters (in process)
+3.  Figure: optimization of HorAngle parameters (in process)
+4.  Table/Figure: table with mean errors and SD or Bland-Altman figure (in process)
+5.  Table/Figure: nights above criteria or histogram (with exact numbers in text) (in process)
+
+**Supplementary:**
+
+1.  Figure/Table: 3-fold cross-validation results of HDCZA hyperparameters (in process)
+
+3.  Figures: 3 figures with examples of SPT detections (in process)
+
+4.  Table: LMM models output with effect of potential confounders (in process)
+
+```{r descriptives, include=FALSE}
+# Derived from scripts/manuscript_analysis.R
+ids = agesex = NULL
+# load("../results/descriptives.RData")
+```
+
+The study included a total of `r length(ids)` participants, comprising `r sum(ids < 1000)` children from the ActiveBrains trial (mean age: `r sprintf("%.1f [SD=%.1f]", mean(agesex$Age[agesex$ID < 1000], na.rm = TRUE), sd(agesex$Age[agesex$ID < 1000], na.rm = TRUE))` years; `r sum(agesex$Sex[agesex$ID < 1000] == "female")` girls) and `r sum(ids >= 1000)` adults from the ACTIBATE trial (mean age: `r sprintf("%.1f [SD=%.1f]", mean(agesex$Age[agesex$ID >= 1000], na.rm = TRUE), sd(agesex$Age[agesex$ID >= 1000], na.rm = TRUE))` years; `r sum(agesex$Sex[agesex$ID >= 1000] == "female")` women).
+
+## Parameter optimization and cross-validation
+
+```{r optimization, include=FALSE}
+# Derived from scripts/nested_bayesian_optimization.R
+final_opt_HDCZA = final_opt_HorAngle = NULL
+final_best_params_HDCZA = final_best_params_HorAngle = NULL
+# load("../results/optimization_results.RData")
+
+```
+
+### HDCZA algorithm
+
+Figure \@ref(fig:HDCZAplot) illustrates the Bayesian optimization process of the HDCZA SPT detection algorithm parameters. A notable decrease in RMSE is observed following the transition from random to optimization search, indicating effective parameter tuning. The lower panels show the evolution of each parameter over the iterations, with the optimal values identified as follows: HDCZA_threshold = `r final_best_params_HDCZA$threshold`, spt_min_block = `r final_best_params_HDCZA$spt_min_block`, spt_max_gap_dur = `r final_best_params_HDCZA$spt_max_gap_dur`, and spt_max_gap_ratio = `r final_best_params_HDCZA$spt_max_gap_ratio`.
+
+### HorAngle algorithm
+
+Similarly, Figure \@ref(fig:HorAngleplot) displays the parameter optimization process for the HorAngle SPT detection algorithm using Bayesian optimization. As shown in the top panel, the root mean square error (RMSE) substantially decreased following the initial 50 random evaluations (yellow dots), as the algorithm transitioned to the subsequent 100 optimization-guided iterations (pink dots). This improvement indicates a more effective exploration of the parameter space. The lower panels detail the iterative adjustment of individual parameters, with the optimal values identified as follows: HorAngle_threshold = `r final_best_params_HorAngle$threshold`, spt_min_block = `r final_best_params_HorAngle$spt_min_block`, spt_max_gap_dur = `r final_best_params_HorAngle$spt_max_gap_dur`, and spt_max_gap_ratio = `r final_best_params_HorAngle$spt_max_gap_ratio`.
+
+## Evaluation of the algorithms
+
+```{r evalData, echo=FALSE}
+# hdczaData = read.csv("output_HDCZA_bestPar/results/part4_nightsummary_sleep_cleaned.csv")
+# horangleData = read.csv("output_HorAngle_bestPar/results/part4_nightsummary_sleep_cleaned.csv")
+# select = c("ID", "night", "guider", "calendar_date","fraction_night_invalid", 
+#            "sleeponset", "wakeup", "SptDuration", 
+#            "guider_onset", "guider_wakeup", "guider_SptDuration")
+# evalData = merge(hdczaData[, select], horangleData[, select], 
+#                  by = c("ID", "night", "calendar_date"),
+#                  suffixes = c("_HDCZA", "_HorAngle"))
+# evalData$ID = gsub("wri|wr|hip", "", evalData$ID, ignore.case = T)
+# 
+# # filter out fraction_night invalid very high
+# ground_truth = ground_truth[-which(ground_truth$fraction_night_invalid > 0.33),]
+# evalData = merge(evalData, ground_truth[, c(select[-2], "error_onset", "error_wake")],
+#                  by = c("ID", "calendar_date"))
+# evalIDs = gsub("^.*?/meta_|\\.(csv|gt3x).*$", "", evalFiles)
+# evalIDs = gsub("wri|wr|hip", "", evalIDs, ignore.case = T)
+# evalData = evalData[which(evalData$ID %in% evalIDs),]
+# 
+# # select only guiders in HDCZA, HorAngle, or sleeplog
+# evalData = evalData[which(evalData$guider == "sleeplog" &
+#                             evalData$guider_HDCZA == "HDCZA" &
+#                             evalData$guider_HorAngle == "HorAngle"),]
+# 
+# # Compute errors for HDCZA and HorAngle
+# evalData = evalData %>%
+#   mutate(
+#     diff_sleeponset_HDCZA = sleeponset_HDCZA - sleeponset,
+#     diff_wakeup_HDCZA = wakeup_HDCZA - wakeup,
+#     diff_SptDuration_HDCZA = SptDuration_HDCZA - SptDuration,
+#     
+#     diff_sleeponset_HorAngle = sleeponset_HorAngle - sleeponset,
+#     diff_wakeup_HorAngle = wakeup_HorAngle - wakeup,
+#     diff_SptDuration_HorAngle = SptDuration_HorAngle - SptDuration,
+#     
+#     mean_sleeponset_HDCZA = (sleeponset_HDCZA + sleeponset) / 2,
+#     mean_wakeup_HDCZA = (wakeup_HDCZA + wakeup) / 2,
+#     mean_SptDuration_HDCZA = (SptDuration_HDCZA + SptDuration) / 2,
+#     
+#     mean_sleeponset_HorAngle = (sleeponset_HorAngle + sleeponset) / 2,
+#     mean_wakeup_HorAngle = (wakeup_HorAngle + wakeup) / 2,
+#     mean_SptDuration_HorAngle = (SptDuration_HorAngle + SptDuration) / 2
+#     
+#   )
+# 
+```
+
+The 40% of participants that were not part of the optimization sample formed the evaluation sample. Figure \@ref(fig:blandAltman) shows Bland Altman plots for the comparison of each algorithm detection of sleep onset time, wake-up time, and SPT with the reference values. On average, both algorithms showed low discrepancies from the referent values, with the HorAngle algorithm being slightly superior in terms of sleep onset (HDCZA: `r meanLoA(evalData$diff_sleeponset_HDCZA)` hours; HorAngle: `r meanLoA(evalData$diff_sleeponset_HorAngle)` hours), wake-up (HDCZA: `r meanLoA(evalData$diff_wakeup_HDCZA)` hours; HorAngle: `r meanLoA(evalData$diff_wakeup_HorAngle)` hours), and SPT (HDCZA: `r meanLoA(evalData$diff_SptDuration_HDCZA)` hours; HorAngle: `r meanLoA(evalData$diff_SptDuration_HorAngle)` hours). Visually, it can be observed higher heterocedasticity in the HDCZA algorithm estimates than in the HorAngle estimates.
+
+Table \@ref(tab:errorNights) presents the distribution of nights categorized by the magnitude of error in detecting sleep onset and wake-up times for each algorithm. Overall, both algorithms showed the highest proportion of nights within the smallest error range (below half an hour). However, the HorAngle algorithm seems to outperform the HDCZA algorithm, especially in the detection of the wake-up time, with around 10% more nights in the lowest error range, and around 6% less nights in the highest error ranges.
+
+Examples of detection of SPT limits by the referent method and the algorithms evaluated can be found in the Supplementary Material (Figures S3 to S5).
+
+### Effect of potential confounders on the performance of the algorithms
+
+```{r evalDataExtended, include=FALSE}
+
+# # merge agesex with evalData
+# evalData$ID = gsub("_t1", "",evalData$ID)
+# evalData$ID = gsub("_", ".",evalData$ID)
+# evalData$ID = as.numeric(evalData$ID)
+# 
+# evalData = merge(agesex, evalData, by = "ID") 
+# 
+# # age group
+# evalData$AgeGroup = ifelse(evalData$Age < 18, "Child", "Adult")
+# evalData$AgeGroup = factor(evalData$AgeGroup, levels = c("Adult", "Child"))
+# 
+# # Add daytype indicator
+# evalData$wkday = weekdays(as.Date(evalData$calendar_date), abbreviate = T)
+# evalData$daytype = ifelse(evalData$wkday %in% c("Fri","Sat"),
+#                           "Weekend", "Weekday")
+# evalData$daytype = factor(evalData$daytype)
+# 
+# # Categorize fraction night invalid from wrist and hip data
+# evalData$nonwear_wrist_cat = cut(evalData$fraction_night_invalid,
+#   breaks = c(0, 0.001, 0.05, 0.10, 0.33),
+#   labels = c("none", "low", "moderate", "high"), right = F
+# )
+# evalData$nonwear_hip_cat = cut(evalData$fraction_night_invalid_HDCZA,
+#   breaks = c(0, 0.001, 0.05, 0.10, 0.33),
+#   labels = c("none", "low", "moderate", "high"), right = F
+# )
+# 
+# # Flag when only one of the 2 devices are removed
+# evalData$nonwear_mismatch_flag = as.numeric(
+#   (evalData$fraction_night_invalid > 0 & 
+#      evalData$fraction_night_invalid_HDCZA == 0) |
+#   (evalData$fraction_night_invalid == 0 & 
+#      evalData$fraction_night_invalid_HDCZA > 0)
+# )                                              
+# 
+# # Mixed models to assess impact of potential confounders on the performance of the algorithms
+# 
+# lm_onsetHDCZA = lmerTest::lmer(diff_sleeponset_HDCZA ~ Age + Sex + 
+#                                     daytype + nonwear_wrist_cat + 
+#                                     nonwear_hip_cat + 
+#                                     nonwear_mismatch_flag + (1 | ID), 
+#                                   data = evalData)
+# lm_onsetHorAngle = lmerTest::lmer(diff_sleeponset_HorAngle ~ Age + Sex + 
+#                                     daytype + nonwear_wrist_cat + 
+#                                     nonwear_hip_cat + 
+#                                     nonwear_mismatch_flag + (1 | ID), 
+#                                   data = evalData)
+# lm_wakeHDCZA = lmerTest::lmer(diff_wakeup_HDCZA ~ Age + Sex + 
+#                                     daytype + nonwear_wrist_cat + 
+#                                     nonwear_hip_cat + 
+#                                     nonwear_mismatch_flag + (1 | ID), 
+#                                   data = evalData)
+# lm_wakeHorAngle = lmerTest::lmer(diff_wakeup_HorAngle ~ Age + Sex + 
+#                                     daytype + nonwear_wrist_cat + 
+#                                     nonwear_hip_cat + 
+#                                     nonwear_mismatch_flag + (1 | ID), 
+#                                   data = evalData)
+# 
+# # Function to extract regression summary
+# extract_model_summary = function(model, model_name) {
+#   broom.mixed::tidy(model, effects = "fixed") %>%
+#     select(term, estimate, std.error, statistic, p.value) %>%
+#     mutate(Model = model_name)  # Add model identifier
+# }
+# 
+# # Extract and combine results for all models
+# model_results = bind_rows(
+#   extract_model_summary(lm_onsetHDCZA, "Sleep Onset - HDCZA"),
+#   extract_model_summary(lm_onsetHorAngle, "Sleep Onset - HorAngle"),
+#   extract_model_summary(lm_wakeHDCZA, "Wake Time - HDCZA"),
+#   extract_model_summary(lm_wakeHorAngle, "Wake Time - HorAngle")
+# ) 
+# 
+# # Format p-values with significance levels
+# model_results = model_results %>%
+#   mutate(PVAL = case_when(
+#     p.value < 0.001 ~ "<0.001 ***",
+#     p.value < 0.01  ~ sprintf("%.3f **", p.value),
+#     p.value < 0.05  ~ sprintf("%.3f *", p.value),
+#     TRUE ~ sprintf("%.3f", p.value)
+#   ))
+# 
+# # Add model subheadings by inserting blank rows
+# model_results_with_headers = model_results %>%
+#   group_by(Model) %>%
+#   ungroup() %>%
+#   bind_rows(data.frame(term = unique(model_results$Model),
+#                        estimate = NA, std.error = NA, statistic = NA, p.value = NA, 
+#                        Model = unique(model_results$Model))) %>% 
+#   mutate(is_header = ifelse(is.na(estimate), 1, 2)) %>%
+#   arrange(Model, is_header)  %>%
+#   select(term, estimate, std.error, statistic, PVAL, p.value) %>%
+#   rename(Term = term, Estimate = estimate, `Std. Error` = std.error, 
+#          `t Value` = statistic, `p Value` = PVAL)
+# 
+# # Create flextable with inserted model subheading rows
+# regression_table = flextable(model_results_with_headers[,-ncol(model_results_with_headers)]) %>%
+#   set_caption("Regression Summary for Sleep Onset and Wake Time") %>%
+#   colformat_double(j = 2:4, digits = 3) %>%  # Format numeric values
+#   autofit() %>%
+#   bold(i = which(is.na(model_results_with_headers$Estimate)), 
+#        part = "body") %>%
+#   bold(j = 5, i = which(model_results_with_headers$p.value < 0.05), 
+#        part = "body")
+# 
+# # Display the flextable
+# regression_table
+
+```
+
+\newpage
+
+### Linear Mixed Models
+
+```{r lmTable, echo=FALSE}
+
+
+
+
+```
+
+# References
+
+::: {#refs}
+:::
+
+\newpage
+
+# Results
+
+```{r tabParameters, echo=FALSE}
+table_data = data.frame(
+  Parameter = c(
+    "anglethreshold", "timethreshold", "HDCZA_threshold", "HorAngle_threshold",
+    "spt_min_block", "spt_max_gap_dur", "spt_max_gap_ratio"
+  ),
+  Description = c(
+    "Angle threshold (degrees) for SIBs detection.",
+    "Time threshold (minutes) for SIBs detection.",
+    "Threshold used by the HDCZA algorithm to define candidate blocks for the guider window.",
+    "Threshold used by the HorAngle to define when the trunk is in horizontal position.",
+    "Minimum size of the block (minutes) to be considered a candidate for the guider window.",
+    "Maximum gap allowed (minutes) between candidate blocks to be merged as a combined into a single block.",
+    "Maximum ratio between gap duration and either rest block next to it."
+  ),
+  `Wrist and sleep log (ref)` = c("5", "5", "-", "-", "-", "-", "FALSE"),
+  `Hip and HDCZA` = c("100", "1", "0.001 to 0.05 or 0.13 to 0.7", "-", "10 to 60", "20 to 90", "0 to 1"),
+  `Hip and HorAngle` = c("100", "1", "40 to 70", "-", "10 to 60", "20 to 90", "0 to 1"),
+  check.names = FALSE,
+  stringsAsFactors = FALSE
+)
+
+# Create the flextable
+ft = flextable(table_data) %>% 
+  align(align = "left", part = "all") %>% 
+  autofit() %>%
+  set_caption("Definition of parameters, configuration in the referent method (wrist accelerometers guided by sleep logs) and parameters' bounds used for the optimization of the SPT detection algorithms.") %>%
+  add_footer_lines("SPT: sleep period time.")
+
+# Show the table
+ft
+```
+
+\newpage
+
+```{r HDCZAplot, echo=FALSE, fig.cap="Optimization output of parameters for the HDCZA algorithm. Yellow dots represent the 50 initial random evaluations, pink dots represent the 100 optimization evaluations.", fig.height=10, fig.res=300, fig.width=8, message=FALSE, warning=FALSE}
+do_figure = F
+if (do_figure) {
+  png("../results/figures/fig1_optimizationHDCZA.png", width = 8, height = 10, units = "in",
+      res = 300)
+  # Extract optimization history from opt_HDCZA
+  opt_HDCZA_history = as.data.frame(opt_HDCZA$History)
+  
+  # Rename columns for clarity
+  colnames(opt_HDCZA_history) = c("Iteration", "anglethreshold", 
+                                  "timethreshold",   
+                                  "HDCZA_threshold", "spt_min_block",
+                                  "spt_max_gap_dur", "spt_max_gap_ratio", "RMSE")
+  
+  # Convert RMSE back to positive values (since Score = -RMSE)
+  opt_HDCZA_history$RMSE = -opt_HDCZA_history$RMSE
+  opt_HDCZA_history[, -which(colnames(opt_HDCZA_history) %in% c("HDCZA_threshold", "RMSE"))] = round(opt_HDCZA_history[, -which(colnames(opt_HDCZA_history) %in% c("HDCZA_threshold", "RMSE"))])
+  
+  # Plot RMSE Progress Over Iterations
+  optHDCZAplot = ggplot(opt_HDCZA_history, aes(x = Iteration, y = RMSE)) +
+    geom_line(color = colors[1]) +
+    geom_point(color = c(rep(colors[2], 50), rep(colors[3], 100))) +
+    theme_minimal() +
+    labs(title = "HDCZA optimization: RMSE over iterations",
+         x = "Iteration",
+         y = "Root Mean Square Error (RMSE)")
+  
+  # Plot Parameter Convergence
+  HDCZA_best_params = opt_HDCZA$Best_Par
+  HDCZA_best_params[-3] = round(HDCZA_best_params[-3])
+  HDCZA_best_params[3] = round(HDCZA_best_params[3], digits = 3)
+  HDCZA_best_params[6] = ifelse(HDCZA_best_params[6] == 0, "FALSE", "TRUE")
+  parHDCZA = c("anglethreshold", "timethreshold", "HDCZA_threshold", 
+               "spt_min_block", "spt_max_gap_dur", "spt_max_gap_ratio")
+  
+  HDCZAparamsPlots = list()
+  for (i in 1:length(parHDCZA)) {
+    param = parHDCZA[i]
+    HDCZAparamsPlots[[i]] = ggplot(opt_HDCZA_history, 
+                                   aes_string(x = "Iteration", y = param)) +
+      geom_line(color = colors[1]) +
+      geom_point(color = c(rep(colors[2], 50), rep(colors[3], 100))) +
+      theme_minimal() +
+      labs(title = paste0(param, " (best = ", HDCZA_best_params[param], ")"), ,
+           x = "Iteration",
+           y = param)
+  }
+  
+  # Multipanel HDCZA
+  optHDCZAplot / wrap_plots(HDCZAparamsPlots, ncol = 2)
+  dev.off()
+}
+
+if (file.exists("../results/figures/fig1_optimizationHDCZA.png")) {
+  knitr::include_graphics("../results/figures/fig1_optimizationHDCZA.png")
+}
+```
+
+\newpage
+
+```{r HorAngleplot, echo=FALSE, fig.cap="Optimization output of parameters for the HorAngle algorithm. Yellow dots represent the 50 initial random evaluations, pink dots represent the 100 optimization evaluations.", fig.height=10, fig.res=300, fig.width=8, message=FALSE, warning=FALSE}
+do_figure = FALSE
+if (do_figure) {
+  png("../results/figures/fig2_optimizationHorAngle.png", width = 8, height = 10, units = "in",
+      res = 300)
+  # Extract optimization history from opt_HDCZA
+  opt_HorAngle_history = as.data.frame(opt_HorAngle$History)
+  
+  # Rename columns for clarity
+  colnames(opt_HorAngle_history) = c("Iteration", "anglethreshold", 
+                                     "timethreshold",
+                                     "spt_min_block", "spt_max_gap_dur", 
+                                     "HorAngle_threshold", "spt_max_gap_ratio",
+                                     "RMSE")
+  
+  # Convert RMSE back to positive values (since Score = -RMSE)
+  opt_HorAngle_history$RMSE = -opt_HorAngle_history$RMSE
+  opt_HorAngle_history[, -which(colnames(opt_HorAngle_history) %in% c("RMSE"))] = round(opt_HorAngle_history[, -which(colnames(opt_HorAngle_history) %in% c("RMSE"))])
+  
+  # Plot RMSE Progress Over Iterations
+  optHorAngleplot = ggplot(opt_HorAngle_history, aes(x = Iteration, y = RMSE)) +
+    geom_line(color = colors[1]) +
+    geom_point(color = c(rep(colors[2], 50), rep(colors[3], 100))) +
+    theme_minimal() +
+    labs(title = "HorAngle optimization: RMSE over iterations",
+         x = "Iteration",
+         y = "Root Mean Square Error (RMSE)")
+  
+  
+  # Plot Parameter Convergence
+  HorAngle_best_params = round(opt_HorAngle$Best_Par)
+  HorAngle_best_params[6] = ifelse(opt_HorAngle$Best_Par[6] == 0, "FALSE", "TRUE")
+  parHorAngle = c("anglethreshold", "timethreshold", "HorAngle_threshold", 
+                  "spt_min_block", "spt_max_gap_dur", "spt_max_gap_ratio")
+  
+  HorAngleparamsPlots = list()
+  for (i in 1:length(parHorAngle)) {
+    param = parHorAngle[i]
+    HorAngleparamsPlots[[i]] = ggplot(opt_HorAngle_history, 
+                                      aes_string(x = "Iteration", 
+                                                 y = param)) +
+      geom_line(color = colors[1]) +
+      geom_point(color = c(rep(colors[2], 50), rep(colors[3], 100))) +
+      theme_minimal() +
+      labs(title = paste0(param, " (best = ", HorAngle_best_params[param], ")"), ,
+           x = "Iteration",
+           y = param)
+  }
+  
+  # Multipanel HDCZA
+  optHorAngleplot / wrap_plots(HorAngleparamsPlots, ncol = 2)
+  dev.off()
+}
+
+if (file.exists("../results/figures/fig2_optimizationHorAngle.png")) {
+  knitr::include_graphics("../results/figures/fig2_optimizationHorAngle.png")
+}
+```
+
+\newpage
+
+```{r blandAltman, echo=FALSE, warning=FALSE,message=FALSE, fig.width=8, fig.height=8, fig.cap="Bland Altman plots for the comparison of algorithm-estimated sleep onset time, wake-up time, and SPT with reference values."}
+do_figure = FALSE
+
+if (do_figure) {
+  png("../results/figures/fig3_BlandAltman.png", width = 8, height = 8, 
+      units = "in", res = 300)
+  
+  # Reshape data to long format for visualization
+  error_data_long = evalData %>%
+    select(ID, starts_with("diff_"), starts_with("mean_")) %>%
+    pivot_longer(
+      cols = -ID,
+      names_to = c(".value", "metric"),
+      names_pattern = "(diff|mean)_(.*)"
+    ) %>%
+    mutate(
+      algorithm = case_when(
+        str_detect(metric, "HDCZA") ~ "HDCZA",
+        str_detect(metric, "HorAngle") ~ "HorAngle"
+      ),
+      error_metric = case_when(
+        str_detect(metric, "sleeponset") ~ "Sleep onset time",
+        str_detect(metric, "wakeup") ~ "Wake-up time",
+        str_detect(metric, "SptDuration") ~ "Sleep period time"
+      )
+    )
+  
+  # factorize
+  error_data_long$algorithm = factor(error_data_long$algorithm,
+                                     levels = c("HDCZA", "HorAngle"),
+                                     labels = c("HDCZA algorithm",
+                                                "HorAngle algorithm"))
+  
+  error_data_long$error_metric = factor(error_data_long$error_metric,
+                                        levels = c("Sleep onset time", 
+                                                   "Wake-up time",
+                                                   "Sleep period time"),
+                                        labels = c("Sleep onset time", 
+                                                   "Wake-up time",
+                                                   "SPT"))
+  
+  error_data_long$metric = factor(error_data_long$metric, 
+                                   levels = c("sleeponset_HDCZA",
+                                              "sleeponset_HorAngle",
+                                              "wakeup_HDCZA",
+                                              "wakeup_HorAngle",
+                                              "SptDuration_HDCZA",
+                                              "SptDuration_HorAngle"),
+                                   labels = c("HDCZA algorithm\nSleep Onset Time",
+                                              "HorAngle algorithm\nSleep Onset Time",
+                                              "HDCZA algorithm\nWake-up Time",
+                                              "HorAngle algorithm\nWake-up Time",
+                                              "HDCZA algorithm\nSPT",
+                                              "HorAngle algorithm\nSPT"))
+  
+  draw_bland_altman = function(mean_values, diff_values, 
+                                title = "", rightTitle = "",
+                                xlab = "", ylab = "") {
+    plot(mean_values, diff_values,
+         pch = 16, col = rgb(0, 0, 0, 0.4),
+         xlab = "", ylab = "", axes = F, bty = "n",
+         ylim = c(-6, 6))
+    
+    # title (algorithm)
+    mtext(title, side = 3, line = 1, font = 2)
+    
+    # metric
+    mtext(rightTitle, side = 2, line = 5.5, font = 2, las = 0)
+    
+    # axes
+    axis(side = 2, at = c(-5, 0, 5))
+    axis(side = 1, at = seq(0, 46, by = 2), tick = F, line = -1,
+         labels = paste0(c(seq(0, 22, by = 2), seq(0, 22, by = 2)), "h"))
+    
+    # axis labels
+    mtext(xlab, side = 1, line = 2.5, font = 1, cex = 0.8)
+    mtext(ylab, side = 2, line = 2.5, font = 1, las = 0, cex = 0.8)
+    
+    
+    # lines
+    abline(h = 0, lty = 2)
+    
+    mean_diff = mean(diff_values, na.rm = TRUE)
+    sd_diff = sd(diff_values, na.rm = TRUE)
+    upper = mean_diff + 1.96 * sd_diff
+    lower = mean_diff - 1.96 * sd_diff
+    
+    abline(h = mean_diff, col = "blue", lwd = 2)
+    abline(h = c(upper, lower), col = "red", lty = 3)
+  }
+  
+  
+  par(mfrow = c(3, 2), mar = c(1,1,1,1), oma = c(3, 6, 2, 0), 
+      las = 1)
+  
+  metrics = c("Sleep onset time", "Wake-up time", "SPT")
+  algorithms = c("HDCZA algorithm", "HorAngle algorithm")
+  
+  for (metric in metrics) {
+    for (algo in algorithms) {
+      subset_data = error_data_long[error_data_long$error_metric == metric &
+                                       error_data_long$algorithm == algo,]  
+      title = ifelse(metric == "Sleep onset time", algo, "")
+      rightTitle = ifelse(algo == "HDCZA algorithm",
+                          metric, "")
+      xlab = ifelse(metric == "SPT", "Mean\n(Algorithm and Reference, hours)", "")
+      ylab = ifelse(metric == "Wake-up time" & algo == "HDCZA algorithm",
+                    "Difference\n(Algorithm – Reference, hours)", "")
+      draw_bland_altman(subset_data$mean, subset_data$diff, 
+                        title, rightTitle, xlab, ylab)
+    }
+  }
+  dev.off()
+}
+
+if (file.exists("../results/figures/fig3_BlandAltman.png")) {
+  knitr::include_graphics("../results/figures/fig3_BlandAltman.png")
+}
+```
+
+\newpage
+
+```{r errorNights, echo=FALSE}
+# # Total data points
+# n_total = nrow(evalData)
+# 
+# # Helper function to compute n and % for thresholds
+# get_stats = function(vec, threshold1, threshold2) {
+#   n = sum(abs(vec) >= threshold1 & abs(vec) < threshold2, na.rm = TRUE)
+#   pct = round(100 * n / n_total, 1)
+#   paste0(n, ", ", pct, "%")
+# }
+# 
+# # Build data for the table
+# table_data = tibble::tibble(
+#   Outcome = c("Sleep onset", rep("", 4), "Wake-up", rep("", 4)),
+#   `Error criteria` = rep(c("[0, 0.5) h", 
+#                            "[0.5, 1) h", 
+#                            "[1, 2) h", 
+#                            "[2, 5) h",
+#                            "[5, Inf) h"), 2),
+#   `HDCZA (n, %)` = c(
+#     get_stats(evalData$diff_sleeponset_HDCZA, 0, 0.5),
+#     get_stats(evalData$diff_sleeponset_HDCZA, 0.5, 1),
+#     get_stats(evalData$diff_sleeponset_HDCZA, 1, 2),
+#     get_stats(evalData$diff_sleeponset_HDCZA, 2, 5),
+#     get_stats(evalData$diff_sleeponset_HDCZA, 5, Inf),
+#     get_stats(evalData$diff_wakeup_HDCZA, 0, 0.5),
+#     get_stats(evalData$diff_wakeup_HDCZA, 0.5, 1),
+#     get_stats(evalData$diff_wakeup_HDCZA, 1, 2),
+#     get_stats(evalData$diff_wakeup_HDCZA, 2, 5),
+#     get_stats(evalData$diff_wakeup_HDCZA, 5, Inf)
+#   ),
+#   `HorAngle (n, %)` = c(
+#     get_stats(evalData$diff_sleeponset_HorAngle, 0, 0.5),
+#     get_stats(evalData$diff_sleeponset_HorAngle, 0.5, 1),
+#     get_stats(evalData$diff_sleeponset_HorAngle, 1, 2),
+#     get_stats(evalData$diff_sleeponset_HorAngle, 2, 5),
+#     get_stats(evalData$diff_sleeponset_HorAngle, 5, Inf),
+#     get_stats(evalData$diff_wakeup_HorAngle, 0, 0.5),
+#     get_stats(evalData$diff_wakeup_HorAngle, 0.5, 1),
+#     get_stats(evalData$diff_wakeup_HorAngle, 1, 2),
+#     get_stats(evalData$diff_wakeup_HorAngle, 2, 5),
+#     get_stats(evalData$diff_wakeup_HorAngle, 5, Inf)
+#   )
+# )
+# 
+# # Create the flextable
+# flextable(table_data) %>%
+#   set_caption("Distribution of nights classified by the error commited by each algorithm in the detection of sleep onset and wake-up times.") %>%
+#   autofit()
+```
+
+\newpage
+
+# Supplementary Material
+
+## Cross-validation of optimized parameters
+
+```{r cvOptimization, include=FALSE}
+# # Cross-validate optimization leaving X files out
+# optimize = FALSE
+# if (optimize) {
+#   
+#   # n files and n leave out files
+#   n_files = length(optFiles)
+#   n_leave = ceiling(0.25 * n_files)  # 25% of the files to leave out
+#   num_iter = 4  # Number of iterations (adjust as needed)
+#   
+#   # Base temporary directory to hold iteration folders
+#   base_temp_dir = "output_cv"
+#   if (!dir.exists(base_temp_dir)) {
+#     dir.create(base_temp_dir)
+#   }
+#   
+#   # Initialize lists to store results for each algorithm
+#   results_HDCZA = list()
+#   # results_HorAngle = list()
+#   
+#   for (i in 1:num_iter) {
+#     # Create a unique temporary directory for this iteration
+#     iter_temp_dir = file.path(base_temp_dir, paste0("output_", i))
+#     dir.create(file.path(iter_temp_dir, "meta", "basic"), 
+#                recursive = TRUE, showWarnings = FALSE)
+#     dir.create(file.path(iter_temp_dir, "meta", "ms2.out"), 
+#                recursive = TRUE, showWarnings = FALSE)
+#     dir.create(file.path(iter_temp_dir, "../results", "QC"), 
+#                recursive = TRUE, showWarnings = FALSE)
+#     
+#     # Randomly select 20% of basenames to leave out; include the rest
+#     left_out_files = sample(optFiles, n_leave)
+#     include_files = setdiff(optFiles, left_out_files)
+#     
+#     # Copy the selected files from meta/basic into the temporary folder
+#     file.copy(from = include_files,
+#               to   = gsub("output_actibateHDCZAhip|output_activeBrainsHDCZAhip",
+#                           iter_temp_dir, include_files))
+#     
+#     # Copy the corresponding files from meta/ms2.out into the temporary folder
+#     include_ms2 = gsub("basic/meta_", "ms2.out/", include_files)
+#     file.copy(from = include_ms2,
+#               to   = gsub("output_actibateHDCZAhip|output_activeBrainsHDCZAhip",
+#                           iter_temp_dir, include_ms2))
+#     
+#     # Define bounds for each algorithm 
+#     bounds_HDCZA = list(
+#       anglethreshold = c(1, 10),
+#       timethreshold = c(1, 10),
+#       HDCZA_threshold = c(5, 300) / 1000,
+#       spt_min_block = c(5, 90),
+#       spt_max_gap_dur = c(5, 90),
+#       spt_max_gap_ratio = c(0, 1)
+#     )
+#     
+#     bounds_HorAngle = list(
+#       anglethreshold = c(1, 10),
+#       timethreshold = c(1, 10),
+#       spt_min_block = c(5, 90),
+#       spt_max_gap_dur = c(5, 90),
+#       HorAngle_threshold = c(40, 70),
+#       spt_max_gap_ratio = c(0, 1)
+#     )
+#     
+#     ## Optimization for HDCZA -----------
+#     opt_HDCZA_cv = BayesianOptimization(
+#       FUN = function(anglethreshold, timethreshold, 
+#                      HDCZA_threshold, spt_min_block, spt_max_gap_dur, spt_max_gap_ratio) {
+#         evaluate_SPT_detection(datadir = as.character(i),
+#                                outputdir = base_temp_dir, 
+#                                ground_truth = ref,
+#                                algorithm = "HDCZA",
+#                                anglethreshold = anglethreshold, 
+#                                timethreshold = timethreshold, 
+#                                threshold = HDCZA_threshold,
+#                                spt_min_block = spt_min_block, 
+#                                spt_max_gap_dur = spt_max_gap_dur,
+#                                spt_max_gap_ratio = spt_max_gap_ratio)
+#       },
+#       bounds = bounds_HDCZA,
+#       init_points = 50,
+#       n_iter = 100,
+#       acq = "ucb",
+#       kappa = 2.576,
+#       eps = 0.0,
+#       verbose = TRUE
+#     )
+#     
+#     results_HDCZA[[i]] = list(
+#       left_out_files = left_out_files,
+#       best_parameters = opt_HDCZA_cv$Best_Par,
+#       best_score = opt_HDCZA_cv$Best_Value
+#     )
+#     
+#     ## Optimization for HorAngle -----------
+#     opt_HorAngle_cv = BayesianOptimization(
+#       FUN = function(anglethreshold, timethreshold,
+#                      spt_min_block, spt_max_gap_dur,
+#                      HorAngle_threshold, spt_max_gap_ratio) {
+#         evaluate_SPT_detection(datadir = as.character(i),
+#                                outputdir = base_temp_dir,
+#                                ground_truth = ref,
+#                                algorithm = "HorAngle",
+#                                anglethreshold = anglethreshold,
+#                                timethreshold = timethreshold,
+#                                threshold = HorAngle_threshold,
+#                                spt_min_block = spt_min_block,
+#                                spt_max_gap_dur = spt_max_gap_dur,
+#                                spt_max_gap_ratio = spt_max_gap_ratio)
+#       },
+#       bounds = bounds_HorAngle,
+#       init_points = 50,
+#       n_iter = 100,
+#       acq = "ucb",
+#       kappa = 2.576,
+#       eps = 0.0,
+#       verbose = TRUE
+#     )
+# 
+#     results_HorAngle[[i]] = list(
+#       left_out_files = left_out_files,
+#       best_parameters = opt_HorAngle_cv$Best_Par,
+#       best_score = opt_HorAngle_cv$Best_Value
+#     )
+#     
+#     # Clean up: Remove the temporary folder for this iteration
+#     unlink(iter_temp_dir, recursive = TRUE)
+#     
+#     # Save all cross-validation results for later analysis:
+#     save(results_HDCZA, #results_HorAngle,
+#          file = "data/optimization_cv_results_HDCZA.RData")
+#   }
+#   
+#   # Save all cross-validation results for later analysis:
+#   save(results_HDCZA, results_HorAngle,
+#        file = "data/optimization_cv_results.RData")
+#   
+# } else {
+#   load("data/optimization_cv_results.RData")
+# }
+```
+
+```{r cvHDCZAplot, echo=FALSE, fig.height=10, fig.res=300, fig.width=8, message=FALSE, warning=FALSE}
+# do_figure = F
+# if (do_figure) {
+#   load("data/optimization_cv_results.RData")
+#   # Convert list to a data frame
+#   param_df = data.frame(
+#     Iteration = rep(1:length(results_HDCZA), each = length(results_HDCZA[[1]]$best_parameters)),
+#     Parameter = rep(names(results_HDCZA[[1]]$best_parameters), times = length(results_HDCZA)),
+#     Value = unlist(lapply(results_HDCZA, function(x) x$best_parameters))
+#   )
+#   
+#   # Round all parameters except "HDCZA_threshold"
+#   param_df = param_df %>%
+#     mutate(Value = ifelse(Parameter == "HDCZA_threshold", Value, round(Value)))
+#   
+#   # Define custom y-axis limits
+#   bounds_HDCZA = list(
+#     anglethreshold = c(1, 10),
+#     timethreshold = c(1, 10),
+#     HDCZA_threshold = c(5, 300) / 1000,
+#     spt_min_block = c(5, 90),
+#     spt_max_gap_dur = c(5, 90),
+#     spt_max_gap_ratio = c(0, 1)
+#   )
+#   
+#   # Convert bounds list to data frame
+#   bounds_df = data.frame(Parameter = names(bounds_HDCZA),
+#                           ymin = sapply(bounds_HDCZA, function(x) x[1]),
+#                           ymax = sapply(bounds_HDCZA, function(x) x[2]))
+#   
+#   # Merge bounds with parameter data
+#   param_df = left_join(param_df, bounds_df, by = "Parameter")
+#   param_df$Parameter = factor(param_df$Parameter, levels = unique(param_df$Parameter))
+#   
+#   # Create RMSE data frame
+#   rmse_df = data.frame(
+#     Iteration = 1:length(results_HDCZA),
+#     RMSE = unlist(lapply(results_HDCZA, function(x) -x$best_score))
+#   )
+#   
+#   # RMSE across iterations
+#   rmse_plot = ggplot(rmse_df, aes(x = Iteration, y = RMSE)) +
+#     geom_line(size = 1, color = colors[1]) +
+#     geom_point(size = 3, color = colors[2]) +
+#     theme_minimal() +
+#     labs(title = "RMSE Across Iterations", x = "Iteration", y = "RMSE") +
+#     theme(plot.title = element_text(hjust = 0.5))
+#   
+#   # Parameter Stability Plot (Faceted)
+#   param_plot = ggplot(param_df, aes(x = Iteration, y = Value, color = Parameter, group = Parameter)) +
+#     geom_line(size = 1, color = colors[1]) +
+#     geom_point(size = 3, color = colors[2]) +
+#     theme_minimal() +
+#     labs(title = "Parameter Stability Across Iterations", x = "Iteration", y = "Value") +
+#     theme(legend.position = "none") +
+#     facet_wrap(~Parameter, scales = "free_y") +  
+#     geom_blank(aes(y = ymin)) + 
+#     geom_blank(aes(y = ymax))
+#   
+#   # Combine RMSE plot and parameter plots using patchwork
+#   png("figures/figS1_crossvalidationHDCZA.png", width = 8, 
+#       height = 10, units = "in",
+#       res = 300)
+#   rmse_plot / param_plot
+#   dev.off
+# }
+
+if (file.exists("../results/figures/figS1_crossvalidationHDCZA.png")) {
+  knitr::include_graphics("../results/figures/figS1_crossvalidationHDCZA.png")
+}
+```
+
+*Figure S1: Cross-validation of optimized parameters for the HDCZA algorithm.*
+
+```{r cvHorAngleplot, echo=FALSE, fig.height=10, fig.res=300, fig.width=8, message=FALSE, warning=FALSE}
+do_figure = FALSE
+# if (do_figure) {
+#   png("figures/figS2_crossvalidationHorAngle.png", width = 8, 
+#       height = 10, units = "in", res = 300)
+#   load("data/optimization_cv_results.RData")
+#   # Convert list to a data frame
+#   param_df = data.frame(
+#     Iteration = rep(1:length(results_HorAngle), 
+#                     each = length(results_HorAngle[[1]]$best_parameters)),
+#     Parameter = rep(names(results_HorAngle[[1]]$best_parameters), 
+#                     times = length(results_HorAngle)),
+#     Value = unlist(lapply(results_HorAngle, function(x) x$best_parameters))
+#   )
+#   
+#   # Round all parameters except "HorAngle_threshold"
+#   param_df = param_df %>%
+#     mutate(Value = ifelse(Parameter == "HorAngle_threshold", Value, round(Value)))
+#   
+#   # Define custom y-axis limits
+#   bounds_HorAngle = list(
+#     anglethreshold = c(1, 10),
+#     timethreshold = c(1, 10),
+#     spt_min_block = c(5, 90),
+#     spt_max_gap_dur = c(5, 90),
+#     HorAngle_threshold = c(40, 70),
+#     spt_max_gap_ratio = c(0, 1)
+#   )
+#   
+#   # Convert bounds list to data frame
+#   bounds_df = data.frame(Parameter = names(bounds_HorAngle),
+#                           ymin = sapply(bounds_HorAngle, function(x) x[1]),
+#                           ymax = sapply(bounds_HorAngle, function(x) x[2]))
+#   
+#   # Merge bounds with parameter data
+#   param_df = left_join(param_df, bounds_df, by = "Parameter")
+#   param_df$Parameter = factor(param_df$Parameter, levels = unique(param_df$Parameter))
+#   
+#   # Create RMSE data frame
+#   rmse_df = data.frame(
+#     Iteration = 1:length(results_HorAngle),
+#     RMSE = unlist(lapply(results_HorAngle, function(x) -x$best_score))
+#   )
+#   
+#   # RMSE across iterations
+#   rmse_plot = ggplot(rmse_df, aes(x = Iteration, y = RMSE)) +
+#     geom_line(size = 1, color = colors[1]) +
+#     geom_point(size = 3, color = colors[2]) +
+#     theme_minimal() +
+#     labs(title = "RMSE Across Iterations", x = "Iteration", y = "RMSE") +
+#     theme(plot.title = element_text(hjust = 0.5))
+#   
+#   # Parameter Stability Plot (Faceted)
+#   param_plot = ggplot(param_df, aes(x = Iteration, y = Value, color = Parameter, group = Parameter)) +
+#     geom_line(size = 1, color = colors[1]) +
+#     geom_point(size = 3, color = colors[2]) +
+#     theme_minimal() +
+#     labs(title = "Parameter Stability Across Iterations", 
+#          x = "Iteration", y = "Value") +
+#     theme(legend.position = "none") +
+#     facet_wrap(~Parameter, scales = "free_y") +  
+#     geom_blank(aes(y = ymin)) + 
+#     geom_blank(aes(y = ymax))
+#   
+#   # Combine RMSE plot and parameter plots using patchwork
+#   rmse_plot / param_plot
+#   
+#   dev.off()
+# }
+
+if (file.exists("../results/figures/figS2_crossvalidationHorAngle.png")) {
+  knitr::include_graphics("../results/figures/figS2_crossvalidationHorAngle.png")
+}
+```
+
+*Figure S2: Cross-validation of optimized parameters for the HorAngle algorithm.*
+
+\newpage
+
+## Visualization of example nights
+
+```{r plotGoodNight, echo=FALSE, fig.height=7, fig.width=7}
+# source("scripts/visualization_nights.R")
+# do_figure = FALSE
+# if (do_figure) {
+#   # identify night
+#   good = which(abs(evalData$diff_sleeponset_HDCZA) < 1 & 
+#                  abs(evalData$diff_wakeup_HDCZA) < 1 & 
+#                  abs(evalData$diff_sleeponset_HorAngle) < 1 & 
+#                  abs(evalData$diff_wakeup_HorAngle) < 1)[1]
+#   ID = as.numeric(gsub("_t1", "", evalData$ID[good]))
+#   t0 = evalData$calendar_date[good]
+#   time0 = as.POSIXct(paste(t0, "12:00:00"), tz = "Europe/Madrid")
+#   time1 = as.POSIXct(time0 + (24 + 6)*3600, tz = "Europe/Madrid")
+#   png("figures/figS3_example1.png", width = 8, height = 8, units = "in", res = 300)
+#   plotnight(as.numeric(ID), time0, time1)
+#   dev.off()
+# }
+
+if (file.exists("../results/figures/figS3_example1.png")) {
+  knitr::include_graphics("../results/figures/figS3_example1.png")
+}
+```
+
+*Figure S3: Classification of a example night guided by sleeplog in wrist data, and by HDCZA and HorAngle in hip data. Night accurately detected by both algorithms.*
+
+```{r plotBadHDCZA, echo=FALSE,  fig.height=7, fig.width=7}
+# 
+# do_figure = FALSE
+# if (do_figure) {
+#   # identify night
+#   badHDCZA = which(abs(evalData$diff_sleeponset_HDCZA) > 2 & 
+#                      abs(evalData$diff_wakeup_HDCZA) > 5)[1]
+#   ID = as.numeric(gsub("_t1", "", evalData$ID[badHDCZA]))
+#   t0 = evalData$calendar_date[badHDCZA]
+#   time0 = as.POSIXct(paste(t0, "12:00:00"), tz = "Europe/Madrid")
+#   time1 = as.POSIXct(time0 + (24 + 6)*3600, tz = "Europe/Madrid")
+#   png("figures/figS4_example2.png", width = 8, height = 8, units = "in", res = 300)
+#   plotnight(as.numeric(ID), time0, time1)
+#   dev.off()
+# }
+
+if (file.exists("../results/figures/figS4_example2.png")) {
+  knitr::include_graphics("../results/figures/figS4_example2.png")
+}
+```
+
+*Figure S4: Classification of a example night guided by sleeplog in wrist data, and by HDCZA and HorAngle in hip data. Different detection of non-wear in wrist and hip affected the performance of the algorithms.*
+
+```{r plotBadHorAngle, echo=FALSE,  fig.height=7, fig.width=7, fig.cap="Classification of a random night guided by sleeplog in wrist data, and by HDCZA and HorAngle in hip data in which potential misreport of sleep period time by participant affected the performance of the algorithms."}
+# do_figure = FALSE
+# if (do_figure) {
+#   # identify night
+#   badHorAngle = which(abs(evalData$diff_sleeponset_HorAngle) > 2 & 
+#                         abs(evalData$diff_wakeup_HorAngle) > 2)[2]
+#   
+#   ID = as.numeric(gsub("_t1", "", evalData$ID[badHorAngle]))
+#   t0 = evalData$calendar_date[badHorAngle]
+#   time0 = as.POSIXct(paste(t0, "12:00:00"), tz = "Europe/Madrid")
+#   time1 = as.POSIXct(time0 + (24 + 6)*3600, tz = "Europe/Madrid")
+#     png("figures/figS5_example3.png", width = 8, height = 8, units = "in", res = 300)
+# plotnight(as.numeric(ID), time0, time1)
+# dev.off()
+# }
+
+if (file.exists("../results/figures/figS5_example3.png")) {
+  knitr::include_graphics("../results/figures/figS5_example3.png")
+}
+```
+
+*Figure S5: Classification of a example night guided by sleeplog in wrist data, and by HDCZA and HorAngle in hip data. Suspected misreport of sleep period time by participant in sleep log might explain the lower performance of the algorithms this night.*

@@ -17,6 +17,7 @@ Thumbs.db
 *~
 *.bak
 *.tmp
+**/README.html
 
 # === DATA MANAGEMENT ===
 # Do NOT track raw data
@@ -44,6 +45,7 @@ results/
 paper/*.pdf
 paper/*.docx
 paper/*.tex
+paper/*.html
 
 # R Markdown & knitr artifacts
 *.utf8.md
