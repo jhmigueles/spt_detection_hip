@@ -61,15 +61,19 @@ GGIR(
 )
 
 
+# set seed as I will be plotting random nights
+set.seed(4444)
 
 # ---- Here is a well-classified night (low error for both algorithms) ----
 good = which(abs(merged$diff_sleeponset_hdcza) < 1 &
                abs(merged$diff_wakeup_hdcza) < 1 &
                abs(merged$diff_sleeponset_horangle) < 1 &
-               abs(merged$diff_wakeup_horangle) < 1)[1]
+               abs(merged$diff_wakeup_horangle) < 1)
 
+good = sample(good, size = 1)
 
 ID = as.numeric(gsub("_t1", "", merged$ID[good]))
+if (is.na(ID)) ID = as.numeric(gsub("_1_t1", ".1", merged$ID[good]))
 t0 = merged$calendar_date[good]
 time0 = as.POSIXct(paste(t0, "12:00:00"), tz = "Europe/Madrid")
 time1 = as.POSIXct(time0 + (24 + 6)*3600, tz = "Europe/Madrid")
@@ -81,8 +85,9 @@ dev.off()
 
 
 # ---- Here is a poorly classified night by HDCZA (large error) ----
-badHDCZA = which(abs(merged$diff_sleeponset_HDCZA) > 2 &
-                   abs(merged$diff_wakeup_HDCZA) > 5)[1]
+badHDCZA = which(abs(merged$diff_sleeponset_hdcza) > 2 &
+                   abs(merged$diff_wakeup_hdcza) > 2)
+badHDCZA = sample(badHDCZA, size = 1)
 ID = as.numeric(gsub("_t1", "", merged$ID[badHDCZA]))
 t0 = merged$calendar_date[badHDCZA]
 time0 = as.POSIXct(paste(t0, "12:00:00"), tz = "Europe/Madrid")
@@ -96,8 +101,10 @@ dev.off()
 
 
 # ---- Here is a poorly classified night by HorAngle (large error) ----
-badHorAngle = which(abs(merged$diff_sleeponset_HorAngle) > 2 &
-                      abs(merged$diff_wakeup_HorAngle) > 2)[2]
+badHorAngle = which(abs(merged$diff_sleeponset_horangle) > 2 &
+                      abs(merged$diff_wakeup_horangle) > 2)
+
+badHorAngle = sample(badHorAngle, size = 1)
 
 ID = as.numeric(gsub("_t1", "", merged$ID[badHorAngle]))
 t0 = merged$calendar_date[badHorAngle]

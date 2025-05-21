@@ -81,32 +81,47 @@ plotnight = function(ID = c(), time0 = c(), time1 = c()) {
   mdat = filename = Lnames = NULL
   wrFiles = c(dir("data/raw/output_activebrainsLOGwrist/meta/ms5.outraw/40_100_400/",
                   full.names = T),
-              dir("data/processed/output_actibateLOGwrist/meta/ms5.outraw/40_100_400/",
+              dir("data/raw/output_actibateLOGwrist/meta/ms5.outraw/40_100_400/",
                   full.names = T))
-  hdFiles = dir("data/processed/output_evaluationHDCZA/meta/ms5.outraw/35_100_400/",
+  hdFiles = dir("data/processed/output_evaluationHDCZA/meta/ms5.outraw/40_100_400/",
                 full.names = T)
-  horFiles = dir("data/processed/output_evaluationHorAngle/meta/ms5.outraw/35_100_400/",
+  horFiles = dir("data/processed/output_evaluationHorAngle/meta/ms5.outraw/40_100_400/",
                  full.names = T)
   
   idChar = ifelse(ID < 10, paste0("00", ID),
                   ifelse(ID < 100, paste0("0", ID), ID))
-  idGrep = ifelse(ID < 1000, paste0("^", idChar, "_t1"), paste0("^",idChar, "WRI"))
+  idGrep = ifelse(ID < 1000, paste0("^", idChar, "_t1"), paste0("^",idChar, "WR"))
   wrFi = grep(idGrep, basename(wrFiles), ignore.case = T)
-  hdFi = grep(gsub("WRI", "HIP", idGrep), basename(hdFiles), ignore.case = T)
-  horFi = grep(gsub("WRI", "HIP", idGrep), basename(horFiles), ignore.case = T)
+  hdFi = grep(gsub("WR", "HIP", idGrep), basename(hdFiles), ignore.case = T)
+  horFi = grep(gsub("WR", "HIP", idGrep), basename(horFiles), ignore.case = T)
   
   load(wrFiles[wrFi]); wrist = mdat; wrName = filename; wrLnames = Lnames
   load(hdFiles[hdFi]); hdcza = mdat; hdName = filename; hdLnames = Lnames
   load(horFiles[horFi]); horangle = mdat; horName = filename; horLnames = Lnames
   
   # find and load part4 output for wrist, hdcza, and horangle ---------
-  wrPart4 = rbind(read.csv("output_activebrainsLOGwrist/results/QC/part4_nightsummary_sleep_full.csv"),
-                  read.csv("output_actibateLOGwrist/results/QC/part4_nightsummary_sleep_full.csv"))
+  wrPart4 = rbind(read.csv("data/raw/output_activebrainsLOGwrist/results/QC/part4_nightsummary_sleep_full.csv"),
+                  read.csv("data/raw/output_actibateLOGwrist/results/QC/part4_nightsummary_sleep_full.csv"))
   wrPart4 = wrPart4[grep(idGrep, wrPart4$ID),]
-  hdPart4 = read.csv("output_HDCZA_bestPar/results/QC/part4_nightsummary_sleep_full.csv")
+  hdPart4 = read.csv("data/processed/output_evaluationHDCZA/results/QC/part4_nightsummary_sleep_full.csv")
   hdPart4 = hdPart4[grep(gsub("WRI", "HIP", idGrep), hdPart4$ID, ignore.case = T),]
-  horPart4 = read.csv("output_HorAngle_bestPar/results/QC/part4_nightsummary_sleep_full.csv")
+  if (nrow(hdPart4) == 0) {
+    hdPart4 = read.csv("data/processed/output_evaluationHDCZA/results/QC/part4_nightsummary_sleep_full.csv")
+    hdPart4 = hdPart4[grep(gsub("WR", "HIP", idGrep), hdPart4$ID, ignore.case = T),]
+  }
+  horPart4 = read.csv("data/processed/output_evaluationHorAngle/results/QC/part4_nightsummary_sleep_full.csv")
   horPart4 = horPart4[grep(gsub("WRI", "HIP", idGrep), horPart4$ID, ignore.case = T),]
+  if (nrow(horPart4) == 0) {
+    horPart4 = read.csv("data/processed/output_evaluationHorAngle/results/QC/part4_nightsummary_sleep_full.csv")
+    horPart4 = horPart4[grep(gsub("WR", "HIP", idGrep), horPart4$ID, ignore.case = T),]
+    # Ensure dates are Date type
+    horPart4$calendar_date <- as.Date(horPart4$calendar_date)
+    
+    # Only adjust if there are non-increasing dates
+    if (any(diff(horPart4$calendar_date) <= 0)) {
+      horPart4$calendar_date <- Reduce(function(x, y) c(x, max(x) + 1), horPart4$calendar_date[-1], init = horPart4$calendar_date[1])
+    }
+  }
   # Simplify behavioural classes to sleep vs awake:
   behavioral_code_names = c("spt_sleep", "spt_wake", "wake")
   behavioral_codes = 0:2
@@ -213,35 +228,6 @@ plotnight = function(ID = c(), time0 = c(), time1 = c()) {
           at = atTime[length(atTime)] + 5000, adj = 0)
     
     #============================================
-    # add rectangular blocks to reflect wake sibs
-    bin_ts = mdat$sib
-    bin_ts[which(bin_ts != 1)] = 0
-    freqtab = table(bin_ts)
-    if (length(freqtab) > 1 || names(freqtab)[1] == "1") {
-      starti = which(diff(c(0, bin_ts)) == 1)
-      endi = which(diff(c(bin_ts, 0)) == -1) + 1
-      newi = correctRect(starti, endi, NR = nrow(mdat), epochSize)
-      t0 = mdat$timestamp[starti = newi$starti]
-      t1 = mdat$timestamp[endi = newi$endi]
-      y0 = 25
-      y1 = 50
-      col = "steelblue1"
-      rect(xleft = t0, xright = t1, ybottom = y0, ytop = y1, col = col, border = FALSE)
-    }
-    # add rectangular blocks to reflect spt wakefulness
-    bin_ts = ifelse(mdat$class_id == 1, 1, 0)
-    freqtab = table(bin_ts)
-    if (length(freqtab) > 1 || names(freqtab)[1] == "1") {
-      starti = which(diff(c(0, bin_ts)) == 1)
-      endi = which(diff(c(bin_ts, 0)) == -1) + 1
-      newi = correctRect(starti, endi, NR = nrow(mdat), epochSize)
-      t0 = mdat$timestamp[starti = newi$starti]
-      t1 = mdat$timestamp[endi = newi$endi]
-      y0 = 25
-      y1 = 50
-      col = "gold1"
-      rect(xleft = t0, xright = t1, ybottom = y0, ytop = y1, col = col, border = FALSE)
-    }
     # Add angle grid lines
     abline(h = c(10, 30), lty = 2, lwd = 0.3)
     if (Nangles > 1) {
