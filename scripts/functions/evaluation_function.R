@@ -14,7 +14,7 @@
 #' @param params A named list of detection hyperparameters:
 #'   \describe{
 #'     \item{threshold}{Numeric threshold used in detection (specific to algorithm).}
-#'     \item{spt_min_block}{Minimum valid sleep block duration in minutes.}
+#'     \item{spt_min_block_dur}{Minimum valid sleep block duration in minutes.}
 #'     \item{spt_max_gap_dur}{Maximum duration of gap allowed between sleep blocks (minutes).}
 #'     \item{spt_max_gap_ratio}{Maximum gap ratio relative to surrounding sleep blocks.}
 #'   }
@@ -31,12 +31,12 @@
 
 evaluate_SPT_detection = function(ground_truth, algorithm,
                                   params = list(threshold = NULL, 
-                                                spt_min_block = NULL, 
+                                                spt_min_block_dur = NULL, 
                                                 spt_max_gap_dur = NULL,
                                                 spt_max_gap_ratio = NULL)) {
   # Extract parameters
   threshold = params$threshold
-  spt_min_block = params$spt_min_block
+  spt_min_block_dur = params$spt_min_block_dur
   spt_max_gap_dur = params$spt_max_gap_dur
   spt_max_gap_ratio = params$spt_max_gap_ratio
   
@@ -66,7 +66,7 @@ evaluate_SPT_detection = function(ground_truth, algorithm,
     # algorithm parameters to optimize
     HDCZA_threshold = threshold,
     HorAngle_threshold = threshold,
-    spt_min_block = spt_min_block,
+    spt_min_block_dur = spt_min_block_dur,
     spt_max_gap_dur = spt_max_gap_dur,
     spt_max_gap_ratio = spt_max_gap_ratio,
     # report generation (keep to minimum to save time)

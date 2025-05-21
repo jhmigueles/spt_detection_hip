@@ -83,9 +83,9 @@ plotnight = function(ID = c(), time0 = c(), time1 = c()) {
                   full.names = T),
               dir("data/processed/output_actibateLOGwrist/meta/ms5.outraw/40_100_400/",
                   full.names = T))
-  hdFiles = dir("output_HDCZA_bestPar/meta/ms5.outraw/35_100_400/",
+  hdFiles = dir("data/processed/output_evaluationHDCZA/meta/ms5.outraw/35_100_400/",
                 full.names = T)
-  horFiles = dir("data/processed/output_HorAngle_bestPar/meta/ms5.outraw/35_100_400/",
+  horFiles = dir("data/processed/output_evaluationHorAngle/meta/ms5.outraw/35_100_400/",
                  full.names = T)
   
   idChar = ifelse(ID < 10, paste0("00", ID),

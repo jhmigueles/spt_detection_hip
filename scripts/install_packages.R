@@ -32,7 +32,7 @@ if (!requireNamespace("remotes", quietly = TRUE)) {
   install.packages("remotes")
 }
 
-remotes::install_github("wadpac/GGIR@issue1295_more_control_for_haspt")
+remotes::install_github("wadpac/GGIR@issue1295_more_control_for_haspt_editsJairo")
 
 
 

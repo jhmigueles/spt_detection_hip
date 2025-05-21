@@ -124,13 +124,13 @@ source("scripts/prepare_iteration_folder.R")
 bounds_HDCZA = list(
   list(
     threshold = c(0.001, 0.5),
-    spt_min_block = c(10L, 60L),
+    spt_min_block_dur = c(10L, 60L),
     spt_max_gap_dur = c(20L, 90L),
     spt_max_gap_ratio = c(0, 1)
   ),
   list(
     threshold = c(0.13, 0.7),
-    spt_min_block = c(10L, 60L),
+    spt_min_block_dur = c(10L, 60L),
     spt_max_gap_dur = c(20L, 90L),
     spt_max_gap_ratio = c(0, 1)
   )
@@ -138,7 +138,7 @@ bounds_HDCZA = list(
 
 bounds_HorAngle = list(
   threshold = c(40L, 70L),
-  spt_min_block = c(10L, 60L),
+  spt_min_block_dur = c(10L, 60L),
   spt_max_gap_dur = c(20L, 90L),
   spt_max_gap_ratio = c(0, 1)
 )
@@ -158,8 +158,8 @@ for (i in seq_len(k_outer)) {
   prepare_iteration_folder(train_paths)
   
   # optimization of HDCZA
-  eval_wrapper = function(threshold, spt_min_block, spt_max_gap_dur, spt_max_gap_ratio) {
-    params = list(threshold = threshold, spt_min_block = spt_min_block,
+  eval_wrapper = function(threshold, spt_min_block_dur, spt_max_gap_dur, spt_max_gap_ratio) {
+    params = list(threshold = threshold, spt_min_block_dur = spt_min_block_dur,
                   spt_max_gap_dur = spt_max_gap_dur, spt_max_gap_ratio = spt_max_gap_ratio)
     out = tryCatch(evaluate_SPT_detection(ground_truth = ref, algorithm = "HDCZA", params = params),
                    error = function(e) list(Score = NA, Pred = NA))
@@ -178,7 +178,7 @@ for (i in seq_len(k_outer)) {
     # store results
     thisresult = data.table(fold = i, bound_set = b, rmse = rmse_val,
                             best_threshold = best_params$threshold, 
-                            best_spt_min_block = best_params$spt_min_block,
+                            best_spt_min_block_dur = best_params$spt_min_block_dur,
                             best_spt_max_gap_dur = best_params$spt_max_gap_dur, 
                             best_spt_max_gap_ratio = best_params$spt_max_gap_ratio)
     if (i == 1 & b == 1) {
@@ -191,7 +191,9 @@ for (i in seq_len(k_outer)) {
   }
 }
 
-bounds_HDCZA_best = resultsHDCZA$bound_set[which.min(resultsHDCZA$rmse)]
+aggregated_rmse = aggregate(rmse ~ bound_set, data = resultsHDCZA, 
+                            FUN = function(x) mean(x)*sd(x))
+bounds_HDCZA_best = aggregated_rmse$bound_set[which.min(aggregated_rmse$rmse)]
 save(resultsHDCZA, file = "results/nested_cv_HDCZA_hyperparameters.RData")
 
 
@@ -199,8 +201,8 @@ save(resultsHDCZA, file = "results/nested_cv_HDCZA_hyperparameters.RData")
 
 # ---- Final Optimization on Full Training  (HDCZA) ----
 prepare_iteration_folder(train_df$file_path)
-final_eval_wrapper = function(threshold, spt_min_block, spt_max_gap_dur, spt_max_gap_ratio) {
-  params = list(threshold = threshold, spt_min_block = spt_min_block,
+final_eval_wrapper = function(threshold, spt_min_block_dur, spt_max_gap_dur, spt_max_gap_ratio) {
+  params = list(threshold = threshold, spt_min_block_dur = spt_min_block_dur,
                 spt_max_gap_dur = spt_max_gap_dur, spt_max_gap_ratio = spt_max_gap_ratio)
   out = tryCatch(evaluate_SPT_detection(ground_truth = ref, algorithm = "HDCZA", params = params),
                  error = function(e) list(Score = NA, Pred = NA))
@@ -221,7 +223,6 @@ final_rmse_HDCZA = -final_eval_HDCZA$Score
 file.rename("data/processed/output_optimization/",
             "data/processed/output_evaluationHDCZA/")
 
-
 cat("\n===== FINAL EVALUATION ON TEST SET =====\n")
 print(final_best_params_HDCZA)
 cat("HDCZA - Final test RMSE:", final_rmse_HDCZA, "\n")
@@ -229,8 +230,8 @@ cat("HDCZA - Final test RMSE:", final_rmse_HDCZA, "\n")
 
 # ---- Final Optimization on Full Training  (HorAngle) ----
 prepare_iteration_folder(train_df$file_path)
-final_eval_wrapper = function(threshold, spt_min_block, spt_max_gap_dur, spt_max_gap_ratio) {
-  params = list(threshold = threshold, spt_min_block = spt_min_block,
+final_eval_wrapper = function(threshold, spt_min_block_dur, spt_max_gap_dur, spt_max_gap_ratio) {
+  params = list(threshold = threshold, spt_min_block_dur = spt_min_block_dur,
                 spt_max_gap_dur = spt_max_gap_dur, spt_max_gap_ratio = spt_max_gap_ratio)
   out = tryCatch(evaluate_SPT_detection(ground_truth = ref, algorithm = "HorAngle", params = params),
                  error = function(e) list(Score = NA, Pred = NA))
