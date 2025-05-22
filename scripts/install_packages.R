@@ -43,7 +43,12 @@ required_packages = c(
   "mlr3tuning",
   "paradox",
   "data.table",
-  "ParBayesianOptimization"
+  "ParBayesianOptimization",
+  "foreign",
+  "ggplot2",
+  "dplyr",
+  "tidyr",
+  "openxlsx"
 )
 
 installed = rownames(installed.packages())

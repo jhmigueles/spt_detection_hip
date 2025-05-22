@@ -257,23 +257,24 @@ We assessed performance through:
 2.  Figure: optimization of HDCZA parameters (DONE)
 3.  Figure: optimization of HorAngle parameters (DONE)
 4.  Figure: Bland-Altman figure (DONE)
-5.  Table/Figure: nights above criteria or histogram (with exact numbers in text) (in process)
+5.  Table/Figure: nights above criteria or histogram (with exact numbers in text) (DONE)
 
 **Supplementary:**
 
-1.  Figure/Table: 3-fold cross-validation results of HDCZA hyperparameters (in process)
+1.  Figure/Table: 3-fold cross-validation results of HDCZA hyperparameters (DONE)
 
-3.  Figures: 3 figures with examples of SPT detections (in process)
+3.  Figures: 3 figures with examples of SPT detections (DONE)
 
 4.  Table: LMM models output with effect of potential confounders (in process)
 
 ```{r descriptives, include=FALSE}
-# Derived from scripts/manuscript_analysis.R
-ids = agesex = NULL
-# load("../results/descriptives.RData")
+
+# calculated in scripts/generate_report_values
+load("../results/report_vars.RData")
+
 ```
 
-The study included a total of `r length(ids)` participants, comprising `r sum(ids < 1000)` children from the ActiveBrains trial (mean age: `r sprintf("%.1f [SD=%.1f]", mean(agesex$Age[agesex$ID < 1000], na.rm = TRUE), sd(agesex$Age[agesex$ID < 1000], na.rm = TRUE))` years; `r sum(agesex$Sex[agesex$ID < 1000] == "female")` girls) and `r sum(ids >= 1000)` adults from the ACTIBATE trial (mean age: `r sprintf("%.1f [SD=%.1f]", mean(agesex$Age[agesex$ID >= 1000], na.rm = TRUE), sd(agesex$Age[agesex$ID >= 1000], na.rm = TRUE))` years; `r sum(agesex$Sex[agesex$ID >= 1000] == "female")` women).
+The study included a total of `r vars$N` participants, comprising `r sum(ids < 1000)` children from the ActiveBrains trial (mean age: `r sprintf("%.1f [SD=%.1f]", mean(agesex$Age[agesex$ID < 1000], na.rm = TRUE), sd(agesex$Age[agesex$ID < 1000], na.rm = TRUE))` years; `r sum(agesex$Sex[agesex$ID < 1000] == "female")` girls) and `r sum(ids >= 1000)` adults from the ACTIBATE trial (mean age: `r sprintf("%.1f [SD=%.1f]", mean(agesex$Age[agesex$ID >= 1000], na.rm = TRUE), sd(agesex$Age[agesex$ID >= 1000], na.rm = TRUE))` years; `r sum(agesex$Sex[agesex$ID >= 1000] == "female")` women).
 
 ## Parameter optimization and cross-validation
 
@@ -609,7 +610,7 @@ if (file.exists("../results/figures/figS3_example1.png")) {
 
 ```
 
-*Figure S3: Classification of a example night guided by sleeplog in wrist data, and by HDCZA and HorAngle in hip data. Night accurately detected by both algorithms.*
+*Figure S2: Classification of a example night guided by sleeplog in wrist data, and by HDCZA and HorAngle in hip data. Night accurately detected by both algorithms.*
 
 ```{r plotBadHDCZA, echo=FALSE,  fig.height=7, fig.width=7}
 
@@ -619,7 +620,7 @@ if (file.exists("../results/figures/figS4_example2.png")) {
 }
 ```
 
-*Figure S4: Classification of a example night guided by sleeplog in wrist data, and by HDCZA and HorAngle in hip data. Different detection of non-wear in wrist and hip affected the performance of the algorithms.*
+*Figure S3: Classification of a example night guided by sleeplog in wrist data, and by HDCZA and HorAngle in hip data. Hip data looks off compared to wrist data.*
 
 ```{r plotBadHorAngle, echo=FALSE,  fig.height=7, fig.width=7, fig.cap="Classification of a random night guided by sleeplog in wrist data, and by HDCZA and HorAngle in hip data in which potential misreport of sleep period time by participant affected the performance of the algorithms."}
 
@@ -629,4 +630,4 @@ if (file.exists("../results/figures/figS5_example3.png")) {
 }
 ```
 
-*Figure S5: Classification of a example night guided by sleeplog in wrist data, and by HDCZA and HorAngle in hip data. Suspected misreport of sleep period time by participant in sleep log might explain the lower performance of the algorithms this night.*
+*Figure S4: Classification of a example night guided by sleeplog in wrist data, and by HDCZA and HorAngle in hip data. Poorer performance of HorAngle algorithm..*
