@@ -48,7 +48,8 @@ required_packages = c(
   "ggplot2",
   "dplyr",
   "tidyr",
-  "openxlsx"
+  "openxlsx",
+  "stringr"
 )
 
 installed = rownames(installed.packages())

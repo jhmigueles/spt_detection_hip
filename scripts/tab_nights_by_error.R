@@ -70,7 +70,13 @@ table_data = tibble::tibble(
 # ---- Create flextable ----
 ft = flextable(table_data) %>%
   set_caption("Distribution of nights classified by the error commited by each algorithm in the detection of sleep onset and wake-up times.") %>%
-  autofit()
+  autofit() %>%
+  # Apply custom borders (correct usage)
+  hline_top(part = "header", border = fp_border(color = "black", width = 2)) %>%
+  hline_bottom(part = "header", border = fp_border(color = "black", width = 2)) %>%
+  hline(i = grep("Wake-up", table_data$Outcome) - 1, 
+        border = fp_border(color = "black", width = 1)) 
+  
 
 
 # save

@@ -23,8 +23,10 @@ resultsHDCZA = merged = NULL
 source("scripts/prepare_evaluation.data.R")
 
 # Results 
-resultsHDCZA = NULL
+resultsHDCZA = lmm_confounders_results = NULL
 load("results/nested_cv_HDCZA_hyperparameters.RData")
+load("results/tables/tabS2_LMM models for confounder effects.RData")
+
 
 
 # ---- n participants ----
@@ -92,6 +94,11 @@ best_params_hdcza = config_hdcza$value[match(
 best_params_horangle = config_horangle$value[match(
   c("HorAngle_threshold", "spt_min_block_dur", "spt_max_gap_dur", "spt_max_gap_ratio"), config_horangle$argument)]
 
+# ---- LMM results ----
+
+
+# ------
+
 # ---- Create named list for inline citations ----
 vars = list(
   # sample sizes
@@ -108,7 +115,23 @@ vars = list(
   mean_rmse_hdcza = mean_rmse_hdcza,
   mean_rmse_horangle = mean_rmse_horangle,
   best_params_hdcza = best_params_hdcza,
-  best_params_horangle = best_params_horangle
+  best_params_horangle = best_params_horangle,
+  # linear mixed models
+  lmm = lmm_confounders_results,
+  # data
+  merged = merged 
 )
 
 save(vars, file = "results/report_vars.RData")
+
+
+# remove unlisted vars
+rm(activebrains_files, actibate_files, resultsHDCZA,
+  ids, abrains_agesex, abate_agesex, agesex_all, agesex,
+  aggregated_rmse, bounds_HDCZA_best,
+  start_error_hdcza, end_error_hdcza,
+  start_error_horangle, end_error_horangle,
+  mean_rmse_hdcza, mean_rmse_horangle,
+  config_hdcza, config_horangle,
+  best_params_hdcza, best_params_horangle,
+  N, N_abrains, N_abate, N_train, N_test)
