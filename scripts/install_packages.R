@@ -49,7 +49,8 @@ required_packages = c(
   "dplyr",
   "tidyr",
   "openxlsx",
-  "stringr"
+  "stringr",
+  "patchwork"
 )
 
 installed = rownames(installed.packages())

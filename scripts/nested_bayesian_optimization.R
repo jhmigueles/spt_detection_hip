@@ -14,6 +14,7 @@
 #   - Performs k-fold CV on training data to select best hyperparameters (only for HDCZA).
 #   - Runs final optimization on full training set (for both HDCZA and HorAngle).
 #   - Evaluates final model on held-out test set (for both HDCZA and HorAngle).
+#   - Evaluates default HDCZA settings on held-out test set.
 #
 # Dependencies:
 #   - R packages: mlr3, mlr3tuning, paradox, data.table, ParBayesianOptimization, GGIR
@@ -115,8 +116,8 @@ ref = ref[abs(ref$error_onset) < 1 & abs(ref$error_wake) < 1, ]
 
 # ---- Load Functions For Evaluation ----
 evaluate_SPT_detection = prepare_iteration_folder = NULL
-source("scripts/evaluation_function.R")
-source("scripts/prepare_iteration_folder.R")
+source("scripts/functions/evaluation_function.R")
+source("scripts/functions/prepare_iteration_folder.R")
 
 
 
@@ -251,6 +252,30 @@ final_rmse_HorAngle = -final_eval_HorAngle$Score
 # Rename directory for later use
 file.rename("data/processed/output_optimization/",
             "data/processed/output_evaluationHorAngle/")
+
+
+
+# ---- Evaluation of the default settings for HDCZA ----
+
+# define defaults
+default_GGIR_params = load_params()
+default_sleep_params = default_GGIR_params$params_sleep
+default_params_HDCZA = list(threshold = default_sleep_params$HDCZA_threshold,
+                            spt_min_block_dur = default_sleep_params$spt_min_block_dur,
+                            spt_max_gap_dur = default_sleep_params$spt_max_gap_dur,
+                            spt_max_gap_ratio = default_sleep_params$spt_max_gap_ratio)
+  
+
+# Evaluation of the HDCZA
+prepare_iteration_folder(test_df$file_path)
+eval_defaultHDCZA = evaluate_SPT_detection(ground_truth = ref, algorithm = "HDCZA", 
+                                           params = default_params_HDCZA)
+rmse_defaultHDCZA = -eval_defaultHDCZA$Score
+
+# Rename directory for later use
+file.rename("data/processed/output_optimization/",
+            "data/processed/output_evaluationDefaultHDCZA/")
+
 
 cat("\n===== FINAL EVALUATION ON TEST SET =====\n")
 print(final_best_params_HorAngle)
