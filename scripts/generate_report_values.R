@@ -90,9 +90,12 @@ config_horangle = read.csv("data/processed/output_evaluationHorAngle/config.csv"
 
 best_params_hdcza = config_hdcza$value[match(
   c("HDCZA_threshold", "spt_min_block_dur", "spt_max_gap_dur", "spt_max_gap_ratio"), config_hdcza$argument)]
+best_params_hdcza[4] = format(round(as.numeric(best_params_hdcza[4]), 3), nsmall = 3)
 
 best_params_horangle = config_horangle$value[match(
   c("HorAngle_threshold", "spt_min_block_dur", "spt_max_gap_dur", "spt_max_gap_ratio"), config_horangle$argument)]
+best_params_horangle[4] = format(round(as.numeric(best_params_horangle[4]), 3), nsmall = 3)
+
 
 # ---- LMM results ----
 

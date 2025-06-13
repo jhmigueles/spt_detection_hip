@@ -5,8 +5,8 @@
 #
 # Purpose:
 #   Generate a summary table showing the distribution of nights by absolute 
-#   error ranges in sleep onset and wake-up time estimation, for two algorithms:
-#   HDCZA and HorAngle.
+#   error ranges in sleep onset and wake-up time estimation, for three algorithms:
+#   HDCZA default, HDCZA optimised and HorAngle optimised.
 #
 # This script performs the following:
 # - Loads preprocessed evaluation data from an external script.
@@ -18,6 +18,9 @@
 #   source("generate_error_distribution_table.R")
 # ==============================================================================
 
+# ---- Packages ----
+library(flextable)
+library(officer)
 
 # ---- Load data ----
 merged = NULL
@@ -41,7 +44,19 @@ table_data = tibble::tibble(
                            "[1, 2) h",
                            "[2, 5) h",
                            "[5, Inf) h"), 2),
-  `HDCZA (n, %)` = c(
+  `HDCZA, default (n, %)` = c(
+    get_stats(merged$diff_sleeponset_hdcza_default, 0, 0.5),
+    get_stats(merged$diff_sleeponset_hdcza_default, 0.5, 1),
+    get_stats(merged$diff_sleeponset_hdcza_default, 1, 2),
+    get_stats(merged$diff_sleeponset_hdcza_default, 2, 5),
+    get_stats(merged$diff_sleeponset_hdcza_default, 5, Inf),
+    get_stats(merged$diff_wakeup_hdcza_default, 0, 0.5),
+    get_stats(merged$diff_wakeup_hdcza_default, 0.5, 1),
+    get_stats(merged$diff_wakeup_hdcza_default, 1, 2),
+    get_stats(merged$diff_wakeup_hdcza_default, 2, 5),
+    get_stats(merged$diff_wakeup_hdcza_default, 5, Inf)
+  ),
+  `HDCZA, optimised (n, %)` = c(
     get_stats(merged$diff_sleeponset_hdcza, 0, 0.5),
     get_stats(merged$diff_sleeponset_hdcza, 0.5, 1),
     get_stats(merged$diff_sleeponset_hdcza, 1, 2),

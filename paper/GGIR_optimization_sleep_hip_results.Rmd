@@ -1,8 +1,9 @@
 ---
 title: |
-  Optimization of sleep period time detection algorithms for hip accelerometer data.
+  Estimating the main sleep period time window in a day based on a 
+  hip-worn accelerometer collected in children and adults.
 subtitle: ""
-date: "(authors in random order)"
+date: ""
 author:
   - Jairo H Migueles:
       email: jairo@jhmigueles.com
@@ -12,7 +13,7 @@ author:
       institute: [accelting]
       correspondence: false
   - Claas Lendt:
-      institute: [cologne]
+      institute: [auckland, regensburg]
       correspondence: false
   - Michael J Stein:
       institute: [regensburg]
@@ -27,7 +28,7 @@ institute:
   - ugr: Department of Physical Education and Sports, Faculty of Sport Sciences, Sport and Health University Research Institute (iMUDS), University of Granada, Granada, Spain.
   - ki: Department of Global Public Health, Karolinska Institutet, Stockholm, Sweden.
   - accelting: Accelting, Almere, The Netherlands.
-  - cologne: Institute of Movement Therapy and Movement-oriented Prevention and Rehabilitation, German Sport University Cologne, Cologne, Germany
+  - auckland: Sports Performance Research Institute New Zealand, School of Sport and Recreation, Auckland University of Technology, New Zealand
   - regensburg: Department of Epidemiology and Preventive Medicine, University of Regensburg, Regensburg, Germany
 toc: false
 output:
@@ -74,9 +75,17 @@ set_flextable_defaults(font.size = 9,
 colors = c("#004D40", "#FFC107", "#D81B60") # color palette friendly for color-blind
 
 # helper functions for text
-meanLoA = function(x) sprintf("mean = %.2f, LoA = [%.2f, %.2f]",
-                              mean(x), mean(x) - 1.96*sd(x),
-                              mean(x) + 1.96*sd(x))
+meanLoA = function(x, in_parenthesis = T) {
+  if (in_parenthesis) {
+    sprintf("mean = %.2f, LoA = [%.2f, %.2f]",
+          mean(x), mean(x) - 1.96*sd(x),
+          mean(x) + 1.96*sd(x))
+  } else {
+    format(round(c(mean(x), 
+                   mean(x) - 1.96*sd(x),
+                   mean(x) + 1.96*sd(x)), 2), nsmall = 2)
+  }
+}
 
 BP = function(b,p) sprintf("β = %.3f, P = %s", b, gsub("[ *]+", "", p))
 
@@ -89,7 +98,8 @@ maeCI = function(x, printMAE = F) {
 }
 
 # Values to be used in text calculated in scripts/generate_report_values
-vars = NULL
+vars = merged = NULL
+load("../results/merged_for_evaluation.RData")
 load("../results/report_vars.RData")
 
 ```
@@ -98,16 +108,22 @@ load("../results/report_vars.RData")
 
 # Updates
 
+## 2025-06-12
+
+1.  Apply feedback on text
+2.  Run analysis using default HDCZA and update methods and results
+3.  Draft introduction and discussion
+
 ## 2025-05-22
 
 1.  Re-run optimization using:
     -   Nested cross-validation to decide hyperparameters (HDCZA_threshold)
     -   Split training data into training and validation, training for hyperparameter selection, validation to evaluate performance.
-    -   Run final optimization in full training data -> optimal parameters
+    -   Run final optimisation in full training data -\> optimal parameters
     -   Test performance of optimal parameters in evaluation data.
     -   Re-run linear mixed models as agreed to investigate effect of confounders
     -   Tables and figures cleaned up.
-2.  Organize and document functions and scripts for GitHub repository
+2.  Organise and document functions and scripts for GitHub repository
 
 ## 2025-04-20
 
@@ -116,7 +132,7 @@ load("../results/report_vars.RData")
     -   Added: Table with quantification of nights with high errors.
     -   Added: Evaluation of dataset now includes age and sex for all participants (there were missing data in previous version).
     -   Revised: Linear models replaced by linear mixed models using ID as random effects.
-2.  Added visualization of nights with including 3 examples.
+2.  Added visualisation of nights with including 3 examples.
 
 ## 2025-03-31
 
@@ -128,11 +144,11 @@ load("../results/report_vars.RData")
 
 ## 2025-03-12
 
-1.  Fixed mistake in calculations, i.e., `anglethreshold` and `timethreshold` were not being used, so that they did not affect the RMSE but still they were in the optimization routine. Now they are correctly handled.
+1.  Fixed mistake in calculations, i.e., `anglethreshold` and `timethreshold` were not being used, so that they did not affect the RMSE but still they were in the optimisation routine. Now they are correctly handled.
 
 2.  **Revised parameter bounds:** Mainly `HDCZA_threshold` using single number and those which best parameters chosen very close to bounds (anglethrehsold, timethreshold, spt_min_block, spt_max_gap_dur).
 
-3.  Increase number of iterations in the optimization, now 50 + 100
+3.  Increase number of iterations in the optimisation, now 50 + 100
 
 4.  Cross-validation to explore stability in the selection of parameters:
 
@@ -143,144 +159,87 @@ load("../results/report_vars.RData")
 
 \newpage
 
+# Abstract
+
+**Background:** Accurate detection of the Sleep Period Time (SPT) window, defined as the interval between sleep onset and wake-up, is essential for quantifying sleep duration in population studies. While wrist-worn accelerometers are typically used for this purpose, many large cohorts rely on hip-worn devices, for which validated, open-source sleep detection methods are scarce.
+
+**Aims:** To optimise and evaluate two algorithms, the HDCZA (originally developed for wrist data) and the HorAngle algorithm, for estimating the SPT window using hip-worn accelerometers in children and adults.
+
+**Methods:** We used data from `r vars$N` participants (`r vars$N_abrains` children, `r vars$N_abate` adults) who simultaneously wore wrist and hip accelerometers for seven days, along with completed sleep logs. Algorithm parameters were optimised in the 60% of the sample using Bayesian optimisation in a nested cross-validation framework, and evaluated in an independent test set (remaining 40%) using wrist-accelerometer guided by sleep logs as reference. Performance was assessed using mean absolute error (MAE), Bland–Altman plots, error frequency distributions, and linear mixed-effects models.
+
+**Results:** Both optimised algorithms substantially outperformed the default HDCZA implementation. The optimised HDCZA showed a mean difference of `r meanLoA(merged$diff_SptDuration_hdcza, F)[1]` hours for SPT window duration, the HorAngle algorithm performed comparably (mean difference = `r meanLoA(merged$diff_SptDuration_horangle, F)[1]`), both outperforming the default implementation of the HDCZA (mean difference = `r meanLoA(merged$diff_SptDuration_hdcza_default, F)[1]` hours). The HorAngle algorithm performed comparably (mean difference = `r meanLoA(merged$diff_SptDuration_horangle, F)[1]`). The proportion of nights with large errors (\>2 hours) was significantly reduced in the optimised models. Linear models confirmed robustness across age and sex, although non-wear time remained a source of residual error.
+
+**Conclusions:** The optimised HDCZA and HorAngle algorithms yield improved and comparable performance for detecting the SPT window using hip-worn accelerometers. Both are implemented in the open-source GGIR R package (≥v3.2-7) and suitable for large-scale studies. While HDCZA requires no sensor-specific setup, HorAngle depends on accurate axis identification.
+
+\newpage
+
 # Introduction
 
-## Previous methods in literature:
+The sleep period time (SPT) window refers to the time from sleep onset to wake-up in the main episode of sleep in the day. This period is a key metric for quantifying sleep duration in both clinical and population-based studies. Major health organisations, including the American Academy of Sleep Medicine and the World Health Organisation, base their sleep duration recommendations on the SPT.[@who2019; @Watson2015a; @paruthi2016] For example, adults are generally advised to obtain between 7 and 9 hours of sleep per night, while school-aged children and adolescents require longer durations. Accurate measurement of the SPT is therefore crucial for identifying individuals who fall outside of these recommended ranges.
 
-Articles proposing algorithms (count data):
+Accelerometers are usually worn for 24 hours per day to monitor accelerations (movement), which could make them valuable for estimating sleep duration, particularly in large-scale studies where polysomnography is not feasible. Wrist-worn accelerometers are widely used and supported by validated algorithms, such as the Heuristic algorithm based on the Distribution of Change in Z-Angle (HDCZA).[@van2018] However, a growing number of population-based cohorts, such as NAKO (Germany),[@Weber2024] Tromsø (Norway),[@Sagelv2019] ELSA (Brazil),[@de2023] Raine (Australia),[@McVeigh2016] and OPACH (United States),[@LaCroix2017] have adopted hip-worn accelerometers for 24-hour activity monitoring. This placement poses challenges for sleep detection due to differences in movement and posture characteristics compared to wrist data. Accurate detection of the SPT is also essential to prevent its misclassification as sedentary behaviour, which can lead to overestimation of sedentary time in 24-hour accelerometry analyses.
 
--   <https://pubmed.ncbi.nlm.nih.gov/27652717/>
+In this context, many studies rely on sleep logs to guide sleep detection, yet these are often unavailable or inconsistently completed.[@Acebo1999; @Tétreault2018] In the absence of logs, researchers have employed other methods such as using population-average sleep times or extrapolating from limited self-reported data.[@LaCroix2017] These approaches can introduce substantial bias, particularly in populations with variable or atypical sleep patterns.
 
--   <https://pubmed.ncbi.nlm.nih.gov/24727999/>
-
--   <https://pubmed.ncbi.nlm.nih.gov/25202840/>
-
-Articles testing/using algorithms:
-
--   <https://pubmed.ncbi.nlm.nih.gov/29701486/>
-
--   <https://pubmed.ncbi.nlm.nih.gov/27152185/>
-
-Articles on GGIR methods for sleep:
-
--   <https://pubmed.ncbi.nlm.nih.gov/26569414/>
-
--   <https://pubmed.ncbi.nlm.nih.gov/30154500/>
-
--   <https://pubmed.ncbi.nlm.nih.gov/33420133/>
-
-# Aim
-
-To optimize the HDCZA and the HorAngle algorithms to detect the sleep period time (SPT) window using data collected with hip-worn accelerometers.
+To address this gap, we aimed to evaluate the performce of algorithms optimised for hip-worn accelerometer data to estimate the SPT window in a day without relying on sleep logs. We optimised parameters of the existing HDCZA algorithm and the newly introduced HorAngle algorithm, using data from children and adults wearing both hip and wrist accelerometers alongside sleep logs. Additionally, we quantified the improvement achieved through optimisation by comparing our results with the default implementation of HDCZA in the open-source R package GGIR.[@migueles2019]
 
 # Methods
 
 ## Study Population
 
-Data for this study were derived from the baseline assessments of two clinical trials: ActiveBrains and ACTIBATE trials.[@Cadenas-Sánchez2016; @Sanchez-Delgado2015] The ActiveBrains trial included 109 children aged 8–12 years with overweight or obesity (41% girls), while the ACTIBATE trial enrolled 194 sedentary young adults aged 18–35 years (65% women). For algorithm optimization, a random 60% (n = 181) subset of hip–wrist accelerometer data pairs were selected from each cohort. The remaining 40% data pairs (n = 122) were used as the test set for the final evaluation of the performance of the algorithms.
+The data sets used in this study was previously-described.[@Cadenas-Sánchez2016; @Sanchez-Delgado2015] Data for this study were derived from the baseline assessments of two clinical trials: ActiveBrains[@Cadenas-Sánchez2016] and ACTIBATE trials.[@Sanchez-Delgado2015] The ActiveBrains trial included 109 children aged 8–12 years with overweight or obesity (41% girls), while the ACTIBATE trial enrolled 194 sedentary young adults aged 18–35 years (65% women). For algorithm optimisation, a random 60% (n = 181) subset was selected from each cohort. The remaining 40% (n = 122) were used as the test set for the final evaluation of the performance of the algorithms.
 
 Written informed consent was obtained from all participants in the ACTIBATE trial and from the parents or legal guardians of the children in ActiveBrains. Both trials were approved by the Ethics Committee of the University of Granada and were registered at ClinicalTrials.gov (ActiveBrains: NCT02295072; ACTIBATE: NCT02365129).
 
-## Accelerometer data collection and processing
+## Data collection and pre-processing
 
-In both studies, participants were instructed to parallely wear two ActiGraph GT3X+ accelerometers (ActiGraph, Pensacola, Florida, US) for 7 consecutive days and 6 nights, one positioned on the right hip and the other on the non-dominant wrist. Throughout the monitoring period, participants were instructed to maintain a sleep diary, recording sleep onset and wake-up times. All accelerometers were configured to collect data at a 100 Hz frequency, with the ActiGraph's idle sleep mode disabled.
+In both studies, participants were instructed to wear two ActiGraph GT3X+ accelerometers (ActiGraph, Pensacola, Florida, US) simultaneously for 7 consecutive days and 6 nights, one on their right hip and one on their non-dominant wrist. Throughout the monitoring period, participants were instructed to maintain a sleep log, recording sleep onset and wake-up times. All accelerometers were configured to collect data at a 100 Hz frequency, with the ActiGraph's idle sleep mode disabled.
 
-Raw accelerations were downloaded via the ActiLife v.6.13.3 software (ActiGraph, Pensacola, Florida) into .gt3x files and processed in the open-source R package GGIR version 3.2-1.[@migueles2019] For the optimization of the parameters, some modifications to the GGIR R package functionality were necessary to allow for the modification of several hard-coded parameters related with the sleep analysis, the version used for this can be found at <https://github.com/wadpac/GGIR/tree/issue1295_more_control_for_haspt>. The acceleration data processing pipeline in GGIR included: (i) calibration of the raw accelerations; (ii) detection of non-wear time; (iii) calculation of the Euclidean Norm Minus One *G* with negative values rounded to zero (ENMO) of the raw accelerations and the angles of each accelerometer's axis relative to the horizontal plane over 5-second epochs; (iv) detection of the SPT.
+Raw accelerations were downloaded via the ActiLife v.6.13.3 software (ActiGraph, Pensacola, Florida) into .gt3x files and processed in the open-source R package GGIR version 3.2-7.[@migueles2019] We applied the default GGIR data pre-processing steps, including: (i) auto-calibration of the raw accelerations; (ii) detection of non-wear time; (iii) estimation of the angles of each accelerometer's axis relative to the horizontal plane per 5-second epoch.
 
-The detection of the SPT window in GGIR is conducted at three stages, as can be found in the GGIR documentation website (<https://wadpac.github.io/GGIR/>), chapters 8, 9, and 10. In brief:
+After processing, the GGIR sleep output data were filtered to retain only nights for which sleep logs were available. Additionally, nights for which more than one-third of the sleep window was marked as invalid (e.g., non-wear time) in either the wrist or hip data were excluded from all analyses.
 
-1.  Detection of Sustained Inactivity Bouts (SIB) over the sleep detection window (i.e., 12pm to 12pm the next day, or 6pm to 6pm in the case that the participant seems to wake-up after noon). For this, we used the algorithm proposed by van Hees et al. (2015),[@van2015] which looks for periods of 'timethreshold' minutes in which the angle of the z-axis does not change by more than 'anglethreshold' degrees. 
+## Sleep Period Time window estimation
 
-2.  Identification of time windows that guide the eventual sleep detection, referred to as guider window. The following guiders are used in this study:
+The estimation of the SPT window in GGIR is done in three stages:
 
--   **Sleeplog:** sleep onset and wake-up time as reported by study participants are used as the guider window.
+1.  Detection of rest periods, which in GGIR are referred to as Sustained Inactivity Bouts (SIB). For this, we used the algorithm proposed by van Hees et al. (2015),[@van2015] which looks for periods of 'timethreshold' minutes in which the angle of the z-axis does not change by more than 'anglethreshold' degrees.
 
--   **HDCZA:** this algorithm was designed for studies with wrist-worn accelerometer data in which no sleep log is available.[@van2018] In short, steps 1-6 attempt to classify time periods with limited change in posture, defined as those in which angle variability is below its 'HDCZA_threshold' (i.e., rest blocks). Next, step 7 extracts rest blocks longer than 'spt_min_block' minutes. Step 8 merges rest blocks separated by gaps shorter than 'spt_max_gap_dur' minutes and with gap/rest ratio lower than 'spt_max_gap_ratio'. Step 9 looks for the longest resulting rest block in the day, which represents the guider window.
+2.  Identification of time windows that guide the eventual sleep detection, referred to as guider window, where methods used to define the guider window are referred to as 'guiders'. The following guiders are used in this study:
 
--   **HorAngle:** algorithm designed for hip-worn accelerometer data, by looking for the longest period in the sleep detection window in which the trunk is in a horizontal position. For this, we specified which of the acclerometer's axes was in line with the participants' longitudinal axis (i.e., spine). Then, the algorithm identifies when this axis is in a horizontal position, i.e., between -'HorAngle_threshold' and +'HorAngle_threshold' degrees. Next, the algorithm follows the exact same steps 7 to 9 as the HDCZA algorithm.
+-   **Sleep log:** Sleep onset and wake-up time as reported by study participants in their sleep log.
 
-3.  Identification of the overlap between the windows identified in step 1 and step 2 to define the SPT window. In brief, SIBs overlapping with the guider window are considered to be part of the SPT, with the first and last overlapping SIBs indicating the sleep onset and wake-up times. 
+-   **HDCZA:** This algorithm was designed for studies with wrist-worn accelerometer data in which no sleep log is available.[@van2018] The algorithm consists of 9 steps as discussed elsewhere.[@van2018] In short, steps 1-6 attempt to classify time periods with limited change in the angle of the accelerometer's z-axis. In the present study we have simplified step 6 with a single threshold referred to as ‘HDCZA_threshold’ (i.e., rest blocks). Next, step 7 extracts rest blocks longer than ‘spt_min_block’ minutes. Step 8 merges rest blocks separated by gaps shorter than ‘spt_max_gap_dur’ minutes and with gap/rest ratio lower than ‘spt_max_gap_ratio’. Step 9 looks for the longest resulting rest block in the day, which represents the guider window.
 
-Wrist accelerometer data guided by sleep logs were used as referent method as this approach has already demonstrated its validity and it is widely used in GGIR. And the parameters mentioned above were optimized for the HDCZA and the HorAngle algorithm applied to the hip accelerometer data. The parameters' definition and their configuration for each algorithm can be found in Table \@ref(tab:tabParameters).
+-   **HorAngle:** New algorithm proposed for hip-worn accelerometer data, by looking for the longest period in which the longitudinal axis of the accelerometer is in a horizontal position as proxy for a horizontal orientation of the trunk. For this, we specified parameter ‘longitudinal_axis = 2’ to indicate that for the ActiGraph brand the second axis represents the longitudinal axis. Next, the algorithm identifies when this axis is in a horizontal position, i.e., between -‘HorAngle_threshold’ and +‘HorAngle_threshold’ degrees. Finally, the algorithm follows the steps 7 to 9 from the HDCZA algorithm to find the main window to act as guider.
 
-Since our purpose was to optimize the detection of the SPT-window and we did not have any referent estimate for the SIBs, we adapted the GGIR function to classify the full day as SIB (i.e., anglethreshold = 100, timethreshold = 1, ignorenonwear = FALSE, relyonguider = TRUE). Therefore, the guider window in step 2 by the HDCZA or the HorAngle algorithm represents the detected SPT-window.
+3.  Identification of the overlap between the windows identified in step 1 and step 2 to define the SPT window. In brief, SIBs overlapping with the guider window are considered to be part of the SPT, with the first and last overlapping SIBs indicating the sleep onset and wake-up times.
 
-## Statistics
+Since we aim to optimise the estimation of the SPT-window and not SIBs, we configured GGIR to treat the guider window as final estimate for SPT (i.e., with GGIR parameters anglethreshold = 100, timethreshold = 1, ignorenonwear = FALSE, relyonguider = TRUE).
 
-Participant characteristics were summarized using mean and standard deviation (SD).
+## Parameter optimisation
 
-For the evaluation of the algorithms, GGIR sleep output data were cleaned to retain only referent nights for which sleep logs were used as guiders. Additionally, nights with more than one-third of the sleep window marked as invalid (e.g., non-wear time) either in wrist (referent) or hip data were excluded from all analyses.
+Wrist accelerometer data guided by sleep logs were used as reference method as this approach has previously been demonstrated to provide acceptable validity[@van2018] and combines the strengths of both sleep log and wrist accelerometry.[@van2015].
 
-### Optimization of Parameters for Sleep Detection Algorithms
+The performance metric used during optimisation was the average root mean square error (RMSE) between algorithm-estimate and reference sleep onset and wake-up times.
 
-To optimize hyperparameters for the sleep detection algorithms (HDCZA and HorAngle), we employed a nested Bayesian optimization approach implemented in R.
+### Optimisation procedure
 
-A 60/40 stratified split by project was used to divide the data into training (60%) and test (40%) sets, ensuring proportional representation from the ActiveBrains and the ACTIBATE studies. The training set was used for hyperparameter optimization, and the test set was held out for final evaluation of model performance.
+The full data set was split into a training set (n = 181, 60%) and a test set (n = 122, 40%), ensuring proportional representation from the ActiveBrains and the ACTIBATE studies.
 
-Due to the complexity and size of the parameter space, exhaustive grid search was computationally unfeasible. Instead, we used the "ParBayesianOptimization" R package to perform Bayesian optimization,[@ParBayesianOptimization] which efficiently explores the parameter space via surrogate modeling and acquisition functions.
+In a first step, we used the training set to compare two combinations of search ranges in a 3-fold cross-validation in the full training set (fold size was 1/3 of the training set). This was done to narrow the search space and to reduce the chance of overfitting. To identify the most robust set of parameter ranges we used the product of the mean RMSE and standard deviation of the RMSE across folds as a selection criterion. This approach balances both average performance and stability across data splits. Next, the most robust set of search ranges were used for the final optimisation. The parameters for both HDCZA and HorAngle were then optimised in the full training set and the test set was used for the final evaluation of model performance.
 
-#### HDCZA Optimization
+Parameters were optimised with Bayesian optimisation with the “ParBayesianOptimization” R package.[@ParBayesianOptimization] This was configured to use 8 initial points and 20 iterations for the cross-validation as used for HDCZA and 10 initial points and 50 iterations for training the final model as used for both algorithms. The Expected Improvement acquisition function was used to guide the optimisation.
 
-For the HDCZA algorithm, we first performed 3-fold nested cross-validation within the training set to compare two sets of bounds for the "HDCZA_threshold" parameter and other sleep window tuning parameters ("spt_min_block", "spt_max_gap_dur", "spt_max_gap_ratio"). The performance metric used during optimization was the root mean square error (RMSE) between algorithm-estimated and reference sleep onset and wake-up times:
+All parameter definitions and search spaces for each algorithm can be found in Table 1.
 
-$$
-\text{RMSE} = \sqrt{\frac{\text{(onset error)}^2 + \text{(wake error)}^2}{2}}
-$$
+# Statistics
 
-For each fold and bound combination, we performed 8 random initializations followed by 20 optimization iterations. The best-performing bound set was selected for final optimization on the full training data (10 initial points, 50 iterations). To guide the final model selection, we used the product of the mean and SD of RMSE across folds as a selection criterion. This approach balances both average performance and stability across data splits.
+Participant characteristics were summarised using means and standard deviations. We evaluated the performance of two algorithms—HDCZA and HorAngle—using their respective optimised parameters. To assess the added value of optimisation, we also evaluated the HDCZA algorithm using its default settings as implemented in GGIR, which were originally designed for wrist-worn accelerometer data.
 
-#### HorAngle Optimization
-
-For the HorAngle algorithm, only a single optimization round was performed on the full training set, using a defined set of bounds. The same performance metric (RMSE) and optimization configuration (10 initial points, 50 iterations) were used.
-
-Both optimization routines used the Expected Improvement (EI) acquisition function to guide search. Search spaces for the parameters in both routines were:
-
--   HDCZA_threshold: 0.001 to 0.5 and 0.13 to 0.7 were tested in the cross-validation
--   HorAngle_threshold: 40 to 70 degrees
--   spt_min_block: 10 to 60 minutes
--   spt_max_gap_dur: 20 to 90 minutes
--   spt_max_gap_ratio: 0 to 1
-
-#### Evaluation Function
-
-The evaluation function used during optimization and testing followed these steps:
-
-1.  **Data Loading**: Loads GGIR milestone data corresponding to each participant.
-2.  **Algorithm Application**: Applies either the HDCZA or HorAngle algorithm with the current parameter set.
-3.  **Reference Matching**: Matches estimated sleep windows to those derived from wrist-worn accelerometry and sleep diaries.
-4.  **Error Calculation**: Computes absolute errors for sleep onset and wake-up times per night.
-5.  **RMSE Aggregation**: Calculates mean RMSE across all included nights.
-
-### Evaluation of Algorithm Performance
-
-Final model evaluation was performed using the held-out test dataset (40% of the full sample), which was not involved in model tuning.
-
-We assessed performance through:
-
--   **Mean absolute error (MAE)** and **95% confidence intervals** for sleep onset, wake-up time, and sleep period time (SPT) window duration.
--   **Bland–Altman plots** to assess agreement with reference values.
--   **Error threshold analysis**, reporting the proportion of nights exceeding error thresholds of 0.5, 1, 2, and 5 hours.
--   **Linear mixed-effects modeling**, with sleep onset/wake-up errors as outcomes, and age, sex, day type (weekday/weekend), and non-wear fraction as fixed effects; participant ID was included as a random intercept. These models were fit using the `lmer` function from the `lmerTest` R package.[@lmerTest]
-
-\newpage
+Algorithm performance was evaluated as follows. First, we computed the mean absolute error (MAE) and corresponding 95% confidence intervals for sleep onset time, wake-up time, and sleep period time (SPT) window duration, comparing algorithm estimates against the reference values. Agreement between methods was further assessed through Bland–Altman plots. To evaluate practical relevance, we quantified the proportion of nights with absolute errors exceeding 0.5, 1, 2, and 5 hours. In addition, we investigated potential sources of error by fitting linear mixed-effects models, with estimation errors (for sleep onset and wake-up time) as dependent variables. Fixed effects included age group, sex, day type (weekday or weekend), and levels of non-wear time in hip or wrist accelerometer data. Participant ID was modeled as a random intercept to account for repeated measures. These models were fitted using the lmer function from the lmerTest R package.[@lmerTest]
 
 # Results
-
-**Primary:**
-
-1.  Table: definition of parameters (DONE)
-2.  Figure: optimization of HDCZA parameters (DONE)
-3.  Figure: optimization of HorAngle parameters (DONE)
-4.  Figure: Bland-Altman figure (DONE)
-5.  Table/Figure: nights above criteria or histogram (with exact numbers in text) (DONE)
-
-**Supplementary:**
-
-1.  Figure/Table: 3-fold cross-validation results of HDCZA hyperparameters (DONE)
-
-3.  Figures: 3 figures with examples of SPT detections (DONE)
-
-4.  Table: LMM models output with effect of potential confounders (in process)
 
 ```{r descriptives1, include=FALSE}
 
@@ -290,29 +249,39 @@ attach(vars)
 
 The study included a total of `r N` participants, comprising `r vars$N_abrains` children from the ActiveBrains trial (mean age: `r sprintf("%.1f [SD=%.1f]", mean(agesex$Age[agesex$ID < 1000], na.rm = TRUE), sd(agesex$Age[agesex$ID < 1000], na.rm = TRUE))` years; `r sum(agesex$Sex[agesex$ID < 1000] == "female")` girls) and `r sum(agesex$ID >= 1000)` adults from the ACTIBATE trial (mean age: `r sprintf("%.1f [SD=%.1f]", mean(agesex$Age[agesex$ID >= 1000], na.rm = TRUE), sd(agesex$Age[agesex$ID >= 1000], na.rm = TRUE))` years; `r sum(agesex$Sex[agesex$ID >= 1000] == "female")` women).
 
-## Parameter optimization and cross-validation
+## Parameter optimisation and cross-validation
 
 ### HDCZA algorithm
 
-The results from the 3-fold nested cross-validation for the exploration of the appropriate search space for such algorithm are presented in Table S1 (Supplement). The second bound set resulted in a lower mean × standard deviation of RMSE (`r sprintf("%.3f vs. %.3f", round(agg_rmse_hyper_hdcza[1, 2], 3), round(agg_rmse_hyper_hdcza[2, 2], 3))`), indicating better generalization and lower variability. Therefore, it was selected for the final optimization of the HDCZA algorithm using the full training set.
+The results from the 3-fold nested cross-validation for the exploration of the appropriate search space for such algorithm are presented in Table S1 (Supplement). The second bound set resulted in a lower mean × standard deviation of RMSE (`r sprintf("%.3f vs. %.3f", round(agg_rmse_hyper_hdcza[1, 2], 3), round(agg_rmse_hyper_hdcza[2, 2], 3))`), indicating better generalisation. Therefore, it was selected for the final optimisation of the HDCZA algorithm using the full training set.
 
-Figure \@ref(fig:HDCZAplot) illustrates the Bayesian optimization process of the HDCZA SPT detection algorithm parameters conducted in the full training set. A notable decrease in RMSE is observed following the transition from initialization to optimization search, indicating effective parameter tuning. The lower panels show the evolution of each parameter over the iterations, with the optimal values identified as follows: HDCZA_threshold = `r round(as.numeric(best_params_hdcza)[1], 3)`, spt_min_block_dur = `r best_params_hdcza[2]`, spt_max_gap_dur = `r best_params_hdcza[3]`, and spt_max_gap_ratio = `r round(as.numeric(best_params_hdcza)[4], 3)`.
+Figure \@ref(fig:HDCZAplot) illustrates the Bayesian optimisation process of the HDCZA SPT estimation algorithm parameters conducted in the full training set, with the random iterations on the left and the optimisation on the right. The lower panels show the evolution of each parameter over the iterations, with the optimal values identified as: HDCZA_threshold = `r round(as.numeric(best_params_hdcza)[1], 3)`, spt_min_block_dur = `r best_params_hdcza[2]`, spt_max_gap_dur = `r best_params_hdcza[3]`, and spt_max_gap_ratio = `r best_params_hdcza[4]`.
 
 ### HorAngle algorithm
 
-Similarly, Figure \@ref(fig:HorAngleplot) displays the parameter optimization process for the HorAngle SPT detection algorithm using Bayesian optimization. As shown in the top panel, RMSE substantially decreased following the initial 10 initial evaluations, as the algorithm transitioned to the subsequent 50 optimization-guided iterations. The optimal values identified as follows: HorAngle_threshold = `r best_params_horangle[1]`, spt_min_block_dur = `r best_params_horangle[2]`, spt_max_gap_dur = `r best_params_horangle[3]`, and spt_max_gap_ratio = `r best_params_horangle[4]`.
+Similarly, Figure \@ref(fig:HorAngleplot) displays the parameter optimisation process for the HorAngle SPT estimation algorithm using Bayesian optimisation. The optimal values identified as: HorAngle_threshold = `r best_params_horangle[1]`, spt_min_block_dur = `r best_params_horangle[2]`, spt_max_gap_dur = `r best_params_horangle[3]`, and spt_max_gap_ratio = `r best_params_horangle[4]`.
+
+Example GGIR function calls setting the validated optimised parameters is available in the Supplement.
 
 ## Evaluation of the algorithms
 
-The 40% of participants that were not part of the optimization sample formed the evaluation sample. Figure \@ref(fig:blandAltman) shows Bland Altman plots for the comparison of each algorithm detection of sleep onset time, wake-up time, and SPT with the reference values. On average, both algorithms showed low discrepancies from the referent values, with the HorAngle algorithm being slightly superior in terms of sleep onset (HDCZA: `r meanLoA(merged$diff_sleeponset_hdcza)` hours; HorAngle: `r meanLoA(merged$diff_sleeponset_horangle)` hours), wake-up (HDCZA: `r meanLoA(merged$diff_wakeup_hdcza)` hours; HorAngle: `r meanLoA(merged$diff_wakeup_horangle)` hours), and SPT (HDCZA: `r meanLoA(merged$diff_SptDuration_hdcza)` hours; HorAngle: `r meanLoA(merged$diff_SptDuration_horangle)` hours). MAE for sleep onset were `r maeCI(merged$diff_sleeponset_hdcza)` and `r maeCI(merged$diff_sleeponset_horangle)`, for wake-up `r maeCI(merged$diff_wakeup_hdcza)` and `r maeCI(merged$diff_wakeup_horangle)`, and for SPT `r maeCI(merged$diff_SptDuration_hdcza)` and `r maeCI(merged$diff_SptDuration_horangle)`, for the HDCZA and the HorAngle algorithms, respectively.
+Figure \@ref(fig:blandAltman) shows Bland Altman plots for sleep onset time, wake-up time, and SPT comparing estimates with the reference values based on the test set.
 
-Table \@ref(tab:errorNights) presents the distribution of nights categorized by the magnitude of error in detecting sleep onset and wake-up times for each algorithm. Overall, both algorithms showed the highest proportion of nights within the smallest error ranges (below one hour error). The distribution of night by error is similar across algorithms.
+The default HDCZA algorithm showed larger discrepancies from the reference values compared to the optimised algorithms. For sleep onset, the default HDCZA yielded a mean difference of `r meanLoA(merged$diff_sleeponset_hdcza_default, F)[1]` hours with limits of agreement (LoA) from `r meanLoA(merged$diff_sleeponset_hdcza_default, F)[2]` to `r meanLoA(merged$diff_sleeponset_hdcza_default, F)[3]` hours. Optimisation substantially reduced this bias and variability, with the optimised HDCZA showing a mean difference of `r meanLoA(merged$diff_sleeponset_hdcza, F)[1]` hours and LoA from `r meanLoA(merged$diff_sleeponset_hdcza, F)[2]` to `r meanLoA(merged$diff_sleeponset_hdcza, F)[3]` hours, and the HorAngle algorithm performing similarly (`r meanLoA(merged$diff_sleeponset_horangle)` hours).
 
-Examples of detection of SPT limits by the referent method and the algorithms evaluated can be found in the Supplementary Material (Figures S1 to S3).
+For wake-up time, the default HDCZA showed a mean difference of `r meanLoA(merged$diff_wakeup_hdcza_default, F)[1]` hours (LoA: `r meanLoA(merged$diff_wakeup_hdcza_default, F)[2]` to `r meanLoA(merged$diff_wakeup_hdcza_default, F)[3]`), while the optimised HDCZA and HorAngle algorithms reduced the bias (optimised HDCZA: `r meanLoA(merged$diff_wakeup_hdcza)` hours; HorAngle: `r meanLoA(merged$diff_wakeup_horangle)` hours).
+
+In terms of the SPT window, the default HDCZA showed a mean difference of `r meanLoA(merged$diff_SptDuration_hdcza_default, F)[1]` hours (LoA: `r meanLoA(merged$diff_SptDuration_hdcza_default, F)[2]` to `r meanLoA(merged$diff_SptDuration_hdcza_default, F)[3]`), while both optimised algorithms had notably improved the estimation (optimised HDCZA: `r meanLoA(merged$diff_SptDuration_hdcza)` hours; HorAngle: `r meanLoA(merged$diff_SptDuration_horangle)` hours).
+
+MAE values for sleep onset were highest in the default HDCZA (`r maeCI(merged$diff_sleeponset_hdcza_default)`) and reduced in the optimised HDCZA (`r maeCI(merged$diff_sleeponset_hdcza)`) and HorAngle (`r maeCI(merged$diff_sleeponset_horangle)`). Similar patterns were observed for wake-up time (default HDCZA: `r maeCI(merged$diff_wakeup_hdcza_default)`; optimised HDCZA: `r maeCI(merged$diff_wakeup_hdcza)`; HorAngle: `r maeCI(merged$diff_wakeup_horangle)`) and SPT (default HDCZA: `r maeCI(merged$diff_SptDuration_hdcza_default)`; optimised HDCZA: `r maeCI(merged$diff_SptDuration_hdcza)`; HorAngle: `r maeCI(merged$diff_SptDuration_horangle)`).
+
+Table \@ref(tab:errorNights) presents the distribution of nights categorised by the magnitude of error in sleep onset and wake-up time for each algorithm. The optimised HDCZA and the HorAngle algorithms had a higher proportion of nights falling within the lowest error thresholds (\<1 hour) compared to the default HDCZA.
+
+Examples of estimation of SPT limits by the optimised algorithms can be found in the Supplementary Material (Figures S1 to S3).
 
 ### Effect of potential confounders on the performance of the algorithms
 
-The effect of potential confounders such as age, sex, day type (i.e., weekday versus weekend day), wrist or hip device non-wear time categorized as none [0,1), low [1, 5), moderate [5, 10), or high [10,33) % of the day, or non-wear mismatch (i.e., cases when participants removed only one of the devices) on the performance of the HDCZA and the HorAngle algorithm to detect the SPT are summarized in Table S2 (Supplement).
+The effect of potential confounders such as age, sex, day type (i.e., weekday versus weekend day), wrist or hip device non-wear time categorised as none [0,1), low [1, 5), moderate [5, 10), or high [10,33) % of the day, or non-wear mismatch (i.e., cases when participants removed only one of the devices) on the performance of the HDCZA and the HorAngle algorithm to detect the SPT are summarised in Table S2 (Supplement).
 
 For sleep onset, none of the covariates were significantly associated with onset error in the HDCZA model. However, in the HorAngle model, the presence of a non-wear mismatch (i.e., non-wear detected on only one device) was associated with a significantly earlier onset estimate (`r BP(lmm$estimate[grepl("Onset - HorAngle", lmm$Model) & grepl("mismatch", lmm$term)], lmm$PVAL[grepl("Onset - HorAngle", lmm$Model) & grepl("mismatch", lmm$term)])`), indicating potential sensitivity to inconsistent device wear time.
 
@@ -323,6 +292,35 @@ For wake time, several variables were significantly associated with estimation e
 detach(vars)
 ```
 
+# Discussion
+
+This study aimed to improve the detection of the main SPT window using hip-worn accelerometers by optimising parameters of the existing HDCZA algorithm and introducing the HorAngle algorithm, both validated against a combined wrist-based accelerometer and sleep log reference. Our findings demonstrate that algorithm optimisation substantially improved accuracy and agreement with reference values compared to the default implementation of HDCZA, which was originally developed for wrist data.
+
+Across all evaluated outcomes (i.e., sleep onset, wake-up time, and SPT duration) the optimised algorithms reduced both bias and variability. The default HDCZA algorithm showed a tendency to overestimate the SPT window, while optimisation significantly reduced the error. Notably, the HorAngle algorithm, which leverages the angle of the longitudinal axis as a proxy for trunk orientation during sleep, performed comparably or slightly better than the optimised HDCZA in some metrics, suggesting it may be particularly well suited for hip data. However, a potential limitation is that HorAngle depends on accurate identification of the accelerometer axis aligned with the body’s longitudinal plane. This may vary across accelerometer brands and, in some devices, may change if participants remove and reattach the monitor during the recording period themselves.
+
+The proportion of nights with large errors (\>2 hours) was lower for both optimised algorithms, emphasising their practical relevance in large-scale studies. Linear mixed models indicated consistent performance across both children and adults, suggesting that the algorithms are applicable across age groups and sexes. However, these models also identified non-wear time as a source of residual error, which associated with poorer accuracy in specific models. This highlights the need for further research into effective strategies for handling missing data, including potential imputation methods or improved approaches for managing non-wear time when estimating the SPT window.
+
+Previous efforts to estimate the SPT window using hip-worn accelerometers have primarily relied on algorithms developed for proprietary activity count data. Some examples include work by Tudor-Locke et al. (2014),[@Tudor-Locke2014] Tracy et al. (2018),[@Tracy2014] and McVeigh et al. (2016),[@McVeigh2016a] which applied rule-based approaches to identify sleep intervals based on thresholds or changes in activity counts. While these approaches provided valuable early tools for sleep detection in accelerometry, their reliance on proprietary count metrics and lack of open-source implementations limit their adaptability and reproducibility, especially in modern raw-data pipelines.
+
+More recent applications have further developed, tested, or adapted these algorithms in diverse populations.[@Barreira2018; @Tudor-Locke2015; @Barreira2015] A recent comparison of several count-based algorithms with the HDCZA algorithm reported higher accuracy for HDCZA.[@Meredith-Jones2024] However, direct comparisons are often limited due to differences in study design, reference methods, and outcome metrics.
+
+Some other implementations have explored the use of machine learning to classify sleep versus wake states, although not specifically focused on the SPT window.[@Sundararajan2021] Although performance was significantly improved with random forests compared with conventional heuristic approaches, this gain often comes at the expense of interpretability. Heuristic approaches offer usually clearer links to underlying behaviour such as changes in posture or movement intensity.[@van2015] Our approach in this study balances these aspects by combining domain-informed parameter choice with the computational efficiency of Bayesian optimization. This allowed for data-driven fine-tuning of algorithm parameters while preserving interpretability.
+
+## Implications
+
+Both the HorAngle and optimised HDCZA algorithms tested here are implemented in the open-source GGIR R package,[@migueles2019] making them freely available, fully transparent, and easily applicable to other datasets. This openness not only facilitates replication and validation in diverse cohorts but also supports integration into large-scale, automated accelerometry workflows across epidemiological studies. Additionally, the code and materials for the application of the Bayesian optimization, and all the analyses conducted for the present study are freely available in an open-source GitHub repository.^*[should we add a license and a DOI?]*^
+
+Our findings have implications for sleep research in epidemiological cohorts using hip-worn accelerometers. As seen in studies like NAKO,[@Weber2024] Tromsø,[@Sagelv2019] ELSA,[@de2023] Raine,[@McVeigh2016] and OPACH,[@LaCroix2017] hip placement is commonly chosen for 24-hour monitoring, yet existing sleep estimation methods are suboptimal when applied to such data. This study provides validated, open-source methods that can improve the extraction of sleep metrics without requiring auxiliary information like sleep logs, thus increasing scalability and reproducibility. While the HDCZA and HorAngle algorithms themselves have long been available in GGIR, the functionality to specify custom parameter values, supporting the optimised configurations validated in this study, was introduced in version 3.2-7 of the package.
+
+## Strengths and Limitations
+
+A major strength of this study is the use of concurrent wrist accelerometry and sleep logs as a reference standard, enabling precise performance evaluation. We also employed a rigorous optimisation approach using nested cross-validation and Bayesian methods to prevent overfitting. Furthermore, the use of two age groups (children and young adults) enhances generalisability. Importantly, both algorithms evaluated in this study—the optimised HDCZA and the newly proposed HorAngle—are implemented as open-source tools within the GGIR R package, supporting transparency, reproducibility, and wide applicability across research settings. Limitations include the relatively small and homogeneous sample compared to national cohorts, which may limit applicability to older adults or populations with sleep disorders. Additionally, while we optimised for RMSE, future studies might explore alternative objectives such as classification accuracy or clinical thresholds.
+
+## Conclusion
+
+Optimising sleep detection algorithms specifically for hip-worn accelerometer data significantly improved the accuracy of the estimated sleep onset, wake-up, and SPT window. The HorAngle algorithm demonstrated comparable performance to the optimised HDCZA, offering a valuable alternative in settings where hip-based monitoring is used. Importantly, while HDCZA can be applied directly without sensor-specific configuration, HorAngle requires accurate identification of the axis aligned with the body’s longitudinal plane, which may vary by device brand and placement.
+
+Both algorithms are implemented in the open-source GGIR R package and are suitable for large-scale implementation. Nevertheless, further evaluation of these parameters in independent samples, and in combination with sleep-wake classification validated agains polysomnography, is recommended to confirm generalisability and clinical relevance.
 
 # References
 
@@ -331,7 +329,7 @@ detach(vars)
 
 \newpage
 
-# Results
+# Tables and Figures
 
 ```{r tabParameters, echo=FALSE}
 table_data = data.frame(
@@ -359,7 +357,7 @@ table_data = data.frame(
 ft = flextable(table_data) %>% 
   align(align = "left", part = "all") %>% 
   autofit() %>%
-  set_caption("Definition of parameters, configuration in the referent method (wrist accelerometers guided by sleep logs) and parameters' bounds used for the optimization of the SPT detection algorithms.") %>%
+  set_caption("Definition of parameters, configuration in the referent method (wrist accelerometers guided by sleep logs) and parameters' bounds used for the optimisation of the SPT estimation algorithms.") %>%
   add_footer_lines("SPT: sleep period time.")
 
 # Show the table
@@ -368,15 +366,15 @@ ft
 
 \newpage
 
-```{r HDCZAplot, echo=FALSE, fig.cap="Optimization output of parameters for the HDCZA algorithm.", fig.height=10, fig.res=300, fig.width=8, message=FALSE, warning=FALSE}
+```{r HDCZAplot, echo=FALSE, fig.cap="Optimisation output of parameters for the HDCZA algorithm.", fig.height=10, fig.res=300, fig.width=8, message=FALSE, warning=FALSE}
 
-# Figure generated in scripts/fig_optimization.R
+# Figure generated in scripts/fig_optimisation.R
 if (file.exists("../results/figures/fig1_optimizationHDCZA.png")) {
   knitr::include_graphics("../results/figures/fig1_optimizationHDCZA.png")
 }
 ```
 
-```{r HorAngleplot, echo=FALSE, fig.cap="Optimization output of parameters for the HorAngle algorithm.", fig.height=10, fig.res=300, fig.width=8, message=FALSE, warning=FALSE}
+```{r HorAngleplot, echo=FALSE, fig.cap="Optimisation output of parameters for the HorAngle algorithm.", fig.height=10, fig.res=300, fig.width=8, message=FALSE, warning=FALSE}
 
 # Figure generated in scripts/fig_optimization.R
 
@@ -384,7 +382,6 @@ if (file.exists("../results/figures/fig2_optimizationHorAngle.png")) {
   knitr::include_graphics("../results/figures/fig2_optimizationHorAngle.png")
 }
 ```
-
 
 ```{r blandAltman, echo=FALSE, warning=FALSE,message=FALSE, fig.width=8, fig.height=8, fig.cap="Bland Altman plots for the comparison of algorithm-estimated sleep onset time, wake-up time, and SPT with reference values."}
 do_figure = FALSE
@@ -396,6 +393,7 @@ if (file.exists("../results/figures/fig3_BlandAltman.png")) {
 }
 ```
 
+\newpage
 
 ```{r errorNights, echo=FALSE}
 
@@ -482,7 +480,7 @@ ft
 
 \newpage
 
-## Visualization of example nights
+## Visualisation of example nights
 
 ```{r plotGoodNight, echo=FALSE, fig.height=7, fig.width=7}
 
@@ -512,4 +510,54 @@ if (file.exists("../results/figures/figS5_example3.png")) {
 }
 ```
 
-*Figure S3: Classification of a example night guided by sleeplog in wrist data, and by HDCZA and HorAngle in hip data. Poorer performance of HorAngle algorithm..*
+*Figure S3: Classification of a example night guided by sleeplog in wrist data, and by HDCZA and HorAngle in hip data. Poorer performance of HorAngle algorithm.*
+
+\newpage
+
+## GGIR example calls applying the optimised parameters
+
+```{r example_ggir_calls, eval=FALSE, include=TRUE}
+
+# HDCZA optimised parameters
+
+GGIR(
+  # SPT algorithm specification
+  HASPT.algo = "HDCZA",
+
+  # settings to ensure that guider window is the final SPT window
+  HASIB.algo = "vanHees2015",
+  anglethreshold = 100,
+  timethreshold = 1,
+  sib_must_fully_overlap_with_TimeInBed = c(FALSE, FALSE),
+  relyonguider = TRUE,
+  
+  # Optimised parameters
+  HDCZA_threshold = 0.259,
+  spt_min_block_dur = 34,
+  spt_max_gap_dur = 52,
+  spt_max_gap_ratio = 0.282,
+)
+
+
+# HorAngle optimised parameters
+
+GGIR(
+  # SPT algorithm specification
+  HASPT.algo = "HorAngle",
+  sensor.location = "hip",
+
+  # settings to ensure that guider window is the final SPT window
+  HASIB.algo = "vanHees2015",
+  anglethreshold = 100,
+  timethreshold = 1,
+  sib_must_fully_overlap_with_TimeInBed = c(FALSE, FALSE),
+  relyonguider = TRUE,
+  
+  # Optimised parameters
+  HorAngle_threshold = 58,
+  spt_min_block_dur = 60,
+  spt_max_gap_dur = 20,
+  spt_max_gap_ratio = 0.034,
+)
+
+```

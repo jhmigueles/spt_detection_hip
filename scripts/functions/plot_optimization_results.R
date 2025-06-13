@@ -67,7 +67,7 @@ plot_optimization_results = function(opt_result, best_params, algorithm_name, co
              size = 3, hjust = 0.5) +
     theme_minimal() +
     labs(title = paste0(algorithm_name, " Optimization: RMSE over Iterations"),
-         x = "Iteration", y = "Root Mean Square Error (RMSE)")
+         x = "Iteration", y = "Root Mean Square Error (hours)")
   
   # Parameter plots
   param_plots = list()

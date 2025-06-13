@@ -72,3 +72,7 @@ merged = merged %>%
 
 # ---- Remove unneeded environment objects ----
 rm(hdcza, hdcza_default, horangle, ref, id_date, spte, valid_guider, columns2rename)
+
+
+# save merged
+save(merged, file = "results/merged_for_evaluation.RData")

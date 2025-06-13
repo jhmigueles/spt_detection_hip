@@ -8,8 +8,6 @@
 #' @param est A numeric vector of estimated values from the algorithm being evaluated.
 #' @param title A string specifying the plot title.
 #' @param ylim A numeric vector of length 2 indicating the y-axis limits. Default is \code{c(-11, 16)}.
-#' @param alg A character vector of length 1 or 2 specifying the name(s) of the algorithm(s) being compared.
-#'            Used to customize axis labels. Default is \code{c("HDCZA", "HorAngle")}.
 #'
 #' @return A \code{ggplot} object representing the Bland-Altman plot.
 #'
@@ -32,7 +30,8 @@
 #' @import ggplot2
 #' @export
 bland_altman_plot = function(ref, est, title, ylim = c(-11, 16), 
-                             alg = c("HDCZA", "HorAngle")) {
+                             outcome = c("Sleep onset", "Wake-up time", "SPT"),
+                             draw_xlab = TRUE, draw_ylab = TRUE) {
   df = data.frame(
     mean = (ref + est) / 2,
     diff = ref - est
@@ -67,10 +66,9 @@ bland_altman_plot = function(ref, est, title, ylim = c(-11, 16),
       fill = "white", alpha = 0.7, label.size = 0, size = 3.5,
     ) +
     scale_color_identity() +
-    labs(
-      title = title,
-      x = paste0("Mean of ref and ", alg, " (hours)"),
-      y = paste0("Difference (ref - ", alg, " hours)")
+    labs(title = if (title == "") NULL else title,
+         x = if (draw_xlab) "Mean of\nref and algorithm (h)" else NULL,
+         y = if (draw_ylab) paste0(outcome, "\nDifference (ref - algorithm h)") else NULL
     ) +
     theme_minimal()
 }
