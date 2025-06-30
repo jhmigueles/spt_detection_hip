@@ -46,9 +46,9 @@ bland_altman_plot = function(ref, est, title, ylim = c(-11, 16),
     x = rep(max(df$mean, na.rm = TRUE), 3),
     y = c(loa_upper, mean_diff, loa_lower),
     label = c(
-      sprintf("+1.96 SD: %.2f", loa_upper),
-      sprintf("Mean diff: %.2f", mean_diff),
-      sprintf("-1.96 SD: %.2f", loa_lower)
+      sprintf("+1.96 SD: %.0f min", loa_upper*60),
+      sprintf("Mean diff: %.0f min", mean_diff*60),
+      sprintf("-1.96 SD: %.0f min", loa_lower*60)
     ),
     color = c("red", "blue", "red")
   )

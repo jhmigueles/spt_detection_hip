@@ -26,7 +26,7 @@ ba_sleeponset_hdcza_default = bland_altman_plot(merged$sleeponset_ref, merged$sl
 
 ba_sleeponset_hdcza = bland_altman_plot(merged$sleeponset_ref, merged$sleeponset_hdcza,
                                         title = "HDCZA (optimised)", ylim = c(-12, 16),
-                                        outcome = "Sleep Onset Time", draw_xlab = FALSE, draw_ylab = FALSE)
+                                        outcome = "Sleep Onset Time", draw_xlab = FALSE, draw_ylab = TRUE)
 
 ba_sleeponset_horangle = bland_altman_plot(merged$sleeponset_ref, merged$sleeponset_horangle,
                                            title = "HorAngle", ylim = c(-12, 16),
@@ -38,7 +38,7 @@ ba_wakeup_hdcza_default = bland_altman_plot(merged$wakeup_ref, merged$wakeup_hdc
                                             outcome = "Wake-up Time", draw_xlab = FALSE, draw_ylab = TRUE)
 ba_wakeup_hdcza = bland_altman_plot(merged$wakeup_ref, merged$wakeup_hdcza,
                                     title = "", ylim = c(-12, 16),
-                                    outcome = "Wake-up Time", draw_xlab = FALSE, draw_ylab = FALSE)
+                                    outcome = "Wake-up Time", draw_xlab = FALSE, draw_ylab = TRUE)
 
 ba_wakeup_horangle = bland_altman_plot(merged$wakeup_ref, merged$wakeup_horangle,
                                        title = "", ylim = c(-12, 16),
@@ -52,20 +52,23 @@ ba_spt_hdcza_default = bland_altman_plot(merged$SptDuration_ref, merged$SptDurat
 
 ba_spt_hdcza = bland_altman_plot(merged$SptDuration_ref, merged$SptDuration_hdcza,
                                  title = "", ylim = c(-10, 10),
-                                 outcome = "Sleep Period Time", draw_xlab = TRUE, draw_ylab = FALSE)
+                                 outcome = "Sleep Period Time", draw_xlab = TRUE, draw_ylab = TRUE)
 
 ba_spt_horangle = bland_altman_plot(merged$SptDuration_ref, merged$SptDuration_horangle,
                                     title = "", ylim = c(-10, 10),
                                     outcome = "Sleep Period Time", draw_xlab = TRUE, draw_ylab = FALSE)
 
 
-
-
 # ---- Save combined plot ----
 png("results/figures/fig3_BlandAltman.png", res = 300, width = 8, height = 8, units = "in")
-(ba_sleeponset_hdcza_default + ba_sleeponset_hdcza + ba_sleeponset_horangle) /
-  (ba_wakeup_hdcza_default + ba_wakeup_hdcza + ba_wakeup_horangle) /
-  (ba_spt_hdcza_default + ba_spt_hdcza + ba_spt_horangle)
+(ba_sleeponset_hdcza + ba_sleeponset_horangle) /
+  (ba_wakeup_hdcza + ba_wakeup_horangle) /
+  (ba_spt_hdcza + ba_spt_horangle)
 dev.off()
 
 
+png("results/figures/figS6_BlandAltmanDefaultHDCZA.png", res = 300, width = 6, height = 8, units = "in")
+ba_sleeponset_hdcza_default /
+  ba_wakeup_hdcza_default /
+  ba_spt_hdcza_default
+dev.off()

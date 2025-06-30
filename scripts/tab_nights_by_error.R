@@ -24,7 +24,7 @@ library(officer)
 
 # ---- Load data ----
 merged = NULL
-source("scripts/prepare_evaluation.data.R")
+load("results/merged_for_evaluation.RData")
 
 # Total data points
 n_total = nrow(merged)
@@ -44,18 +44,18 @@ table_data = tibble::tibble(
                            "[1, 2) h",
                            "[2, 5) h",
                            "[5, Inf) h"), 2),
-  `HDCZA, default (n, %)` = c(
-    get_stats(merged$diff_sleeponset_hdcza_default, 0, 0.5),
-    get_stats(merged$diff_sleeponset_hdcza_default, 0.5, 1),
-    get_stats(merged$diff_sleeponset_hdcza_default, 1, 2),
-    get_stats(merged$diff_sleeponset_hdcza_default, 2, 5),
-    get_stats(merged$diff_sleeponset_hdcza_default, 5, Inf),
-    get_stats(merged$diff_wakeup_hdcza_default, 0, 0.5),
-    get_stats(merged$diff_wakeup_hdcza_default, 0.5, 1),
-    get_stats(merged$diff_wakeup_hdcza_default, 1, 2),
-    get_stats(merged$diff_wakeup_hdcza_default, 2, 5),
-    get_stats(merged$diff_wakeup_hdcza_default, 5, Inf)
-  ),
+  # `HDCZA, default (n, %)` = c(
+  #   get_stats(merged$diff_sleeponset_hdcza_default, 0, 0.5),
+  #   get_stats(merged$diff_sleeponset_hdcza_default, 0.5, 1),
+  #   get_stats(merged$diff_sleeponset_hdcza_default, 1, 2),
+  #   get_stats(merged$diff_sleeponset_hdcza_default, 2, 5),
+  #   get_stats(merged$diff_sleeponset_hdcza_default, 5, Inf),
+  #   get_stats(merged$diff_wakeup_hdcza_default, 0, 0.5),
+  #   get_stats(merged$diff_wakeup_hdcza_default, 0.5, 1),
+  #   get_stats(merged$diff_wakeup_hdcza_default, 1, 2),
+  #   get_stats(merged$diff_wakeup_hdcza_default, 2, 5),
+  #   get_stats(merged$diff_wakeup_hdcza_default, 5, Inf)
+  # ),
   `HDCZA, optimised (n, %)` = c(
     get_stats(merged$diff_sleeponset_hdcza, 0, 0.5),
     get_stats(merged$diff_sleeponset_hdcza, 0.5, 1),
@@ -84,7 +84,7 @@ table_data = tibble::tibble(
 
 # ---- Create flextable ----
 ft = flextable(table_data) %>%
-  set_caption("Distribution of nights classified by the error commited by each algorithm in the detection of sleep onset and wake-up times.") %>%
+  set_caption("Distribution of nights classified by the error committed by each algorithm in the detection of sleep onset and wake-up times.") %>%
   autofit() %>%
   # Apply custom borders (correct usage)
   hline_top(part = "header", border = fp_border(color = "black", width = 2)) %>%
@@ -95,4 +95,4 @@ ft = flextable(table_data) %>%
 
 
 # save
-save(ft, file = "results/tables/tab2_nights_by_error.RData")
+save(ft, table_data, file = "results/tables/tab2_nights_by_error.RData")
