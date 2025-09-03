@@ -25,7 +25,7 @@ ba_sleeponset_hdcza_default = bland_altman_plot(merged$sleeponset_ref, merged$sl
                                                 outcome = "Sleep Onset Time", draw_xlab = FALSE, draw_ylab = TRUE)
 
 ba_sleeponset_hdcza = bland_altman_plot(merged$sleeponset_ref, merged$sleeponset_hdcza,
-                                        title = "HDCZA (optimised)", ylim = c(-12, 16),
+                                        title = "HDCZA", ylim = c(-12, 16),
                                         outcome = "Sleep Onset Time", draw_xlab = FALSE, draw_ylab = TRUE)
 
 ba_sleeponset_horangle = bland_altman_plot(merged$sleeponset_ref, merged$sleeponset_horangle,

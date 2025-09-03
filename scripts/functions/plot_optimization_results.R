@@ -39,7 +39,7 @@ plot_optimization_results = function(opt_result, best_params, algorithm_name, co
   df$RMSE = -df$RMSE
   
   # Round all except threshold and RMSE
-  keep_cols = c(paste0(prefix, "_threshold"), "RMSE")
+  keep_cols = c(paste0(prefix, "_threshold"), "RMSE", "spt_max_gap_ratio")
   df[, !(names(df) %in% keep_cols)] = round(df[, !(names(df) %in% keep_cols)])
   
   # Add sample type
@@ -71,6 +71,7 @@ plot_optimization_results = function(opt_result, best_params, algorithm_name, co
   
   # Parameter plots
   param_plots = list()
+  y_axis_name = c("Threshold", "Minutes", "Minutes", "Ratio")
   for (param in param_names) {
     param_plots[[param]] = ggplot(df, aes_string(x = "Iteration", y = param)) +
       geom_line() +
@@ -80,7 +81,7 @@ plot_optimization_results = function(opt_result, best_params, algorithm_name, co
       theme_minimal() +
       theme(legend.position = "none") +
       labs(title = paste0(param, " (best = ", best_params[[param]], ")"),
-           x = "Iteration", y = param)
+           x = "Iteration", y = y_axis_name[which(param_names == param)])
   }
   
   # Return figure
