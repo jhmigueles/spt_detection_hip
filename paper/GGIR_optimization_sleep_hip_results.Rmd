@@ -92,19 +92,6 @@ meanLoA = function(x, in_parenthesis = T, decs = 0) {
 
 BP = function(b,p) sprintf("β = %.3f, P = %s", b, gsub("[ *]+", "", p))
 
-maeCI = function(x, printMAE = FALSE, decs = 0) {
-  fmt = paste0("%.", decs, "f")
-  mae = mean(abs(x))
-  se = sd(abs(x)) / sqrt(length(x))
-  
-  out = sprintf(
-    paste0(fmt, " [95%% CI: ", fmt, ", ", fmt, "]"),
-    mae, mae - 1.96 * se, mae + 1.96 * se
-  )
-  
-  if (printMAE) paste0("MAE = ", out) else out
-}
-
 mean_diff <- function(x, y, conf.level = 0.95, digits = 0) {
     d <- x - y
     n <- length(d)
@@ -140,8 +127,9 @@ load("../results/report_vars.RData")
 
 ## 2025-10-16
 
-1.  Apply feedback on text
-    -   Apply suggestions by Michael and Hansjoerg
+1.  Apply feedback on text/results
+    -   Apply suggestions by coauthors
+    -   Consistently reported mean diff (LoA) + RMSE (removed MAE as it overlaps in construct with RMSE)
 
 ## 2025-09-02
 
@@ -222,7 +210,7 @@ load("../results/report_vars.RData")
 
 **Methods:** A total of `r vars$N_abrains` children and `r vars$N_abate` adults wore wrist and hip accelerometers for six nights and completed a sleep diary. A previously established algorithm that combines wrist and diary data was used as a reference for estimating the SPT window. The HDCZA and HorAngle algorithm parameters were optimised using Bayesian optimisation on 60% of the sample, and evaluated independently in the remaining 40%.
 
-**Results:** Mean absolute errors (MAE) were 57 minutes (95% CI: 49–65; root mean square error [RMSE] = 111) for sleep onset and 47 minutes (95% CI: 40–54; RMSE = 97) for wake-up time using HDCZA, compared to 53 minutes (95% CI: 45–60; RMSE = 111) and 53 minutes (95% CI: 44–61; RMSE = 112), respectively, with HorAngle. For the SPT window, MAE was 80 minutes (95% CI: 71–89; RMSE = 132) for HDCZA and 77 minutes (95% CI: 69–86; RMSE = 128) for HorAngle. No significant difference in SPT window duration was found (*P* = `r round(summary(lmerTest::lmer(diff_SptDuration_hdcza ~ 1 + (1 | ID), data = merged))$coefficients[1, "Pr(>|t|)"], 3)` and *P* = `r round(summary(lmerTest::lmer(diff_SptDuration_horangle ~ 1 + (1 | ID), data = merged))$coefficients[1, "Pr(>|t|)"], 3)`) for the HDCZA and the HorAngle algorithms, respectively. The proportion of outliers (defined as a difference of \>2 hours) for the HDCZA and the HorAngle algorithms was `r round(sum(abs(merged$diff_sleeponset_hdcza) >= 2) / nrow(merged)*100, 1)`% *versus* `r round(sum(abs(merged$diff_sleeponset_horangle) >= 2) / nrow(merged)*100, 1)`%, and `r round(sum(abs(merged$diff_wakeup_hdcza) >= 2) / nrow(merged)*100, 1)`% *versus* `r round(sum(abs(merged$diff_wakeup_horangle) >= 2) / nrow(merged)*100, 1)`% for wake-up. Both algorithms showed moderate agreement with the reference in ranking individuals by sleep duration (quintile weighted κ ≈ 0.56–0.58). Differences were not associated with age or sex, but with non-wear time.
+**Results:** Mean differences were -3 minutes (limits of agreement [LoA]: -221, 215; root mean square error [RMSE] = 111) for sleep onset and 4 minutes (LoA: -185, 194; RMSE = 97) for wake-up time using HDCZA, compared to 0 minutes (LoA: -199, 199; RMSE = 111) and -4 minutes (LoA: -223, 214; RMSE = 112), respectively, with HorAngle. For the SPT window, the mean difference was of 7 minutes (LoA: -252, 266; RMSE = 132) for HDCZA and -4 minutes (LoA: -254, 246; RMSE = 128) for HorAngle. No significant difference in SPT window duration was found (*P* = `r round(summary(lmerTest::lmer(diff_SptDuration_hdcza ~ 1 + (1 | ID), data = merged))$coefficients[1, "Pr(>|t|)"], 3)` and *P* = `r round(summary(lmerTest::lmer(diff_SptDuration_horangle ~ 1 + (1 | ID), data = merged))$coefficients[1, "Pr(>|t|)"], 3)`) for the HDCZA and the HorAngle algorithms, respectively. The proportion of outliers (defined as a difference of \>2 hours) for the HDCZA and the HorAngle algorithms was `r round(sum(abs(merged$diff_sleeponset_hdcza) >= 2) / nrow(merged)*100, 1)`% *versus* `r round(sum(abs(merged$diff_sleeponset_horangle) >= 2) / nrow(merged)*100, 1)`%, and `r round(sum(abs(merged$diff_wakeup_hdcza) >= 2) / nrow(merged)*100, 1)`% *versus* `r round(sum(abs(merged$diff_wakeup_horangle) >= 2) / nrow(merged)*100, 1)`% for wake-up. Both algorithms showed moderate agreement with the reference in ranking individuals by sleep duration (quintile weighted κ ≈ 0.56–0.58). Differences were not associated with age or sex, but with non-wear time.
 
 **Conclusions:** We demonstrate the value of two open-source algorithms for detecting the SPT window from hip data in the daily life of participants in observational studies. While HDCZA requires no additional sensor-specific parameters, HorAngle depends on accurate axis identification.
 
@@ -296,7 +284,7 @@ The search space for each algorithm parameter can be found in Table \@ref(tab:ta
 
 Participant characteristics were summarised using means and standard deviations. We evaluated the performance of two algorithms, HDCZA and HorAngle, using their respective optimised parameters.
 
-Algorithm performance was evaluated as follows. First, we computed the mean absolute error (MAE) and corresponding 95% confidence intervals for sleep onset time, wake-up time, and sleep period time (SPT) window duration, comparing algorithm estimates against the reference values. Agreement between methods was further assessed through Bland–Altman plots. To explore the shape of the distribution, we quantified the proportion of nights with absolute errors exceeding 0.5, 1, 2, and 5 hours. In addition, we investigated potential sources of error by fitting linear mixed-effects models, with estimation errors (for sleep onset and wake-up time) as dependent variables. The fixed effects included age group, sex, day type (weekday or weekend), and levels of non-wear time in hip or wrist accelerometer data. Participant ID was modeled as a random intercept to account for repeated measures. These models were fitted using the lmer function from the lmerTest R package.[@lmerTest] To evaluate whether the algorithms preserved the relative ranking of individuals by SPT window duration, we categorized reference and estimated SPT durations into quintiles and calculated squared‐weighted Cohen’s kappa with corresponding confusion matrices.
+Algorithm performance was evaluated as follows. First, agreement of the algorithms with the reference values was assessed through Bland–Altman plots and the RMSE. To explore the shape of the distribution, we quantified the proportion of nights with absolute errors exceeding 0.5, 1, 2, and 5 hours. In addition, we investigated potential sources of error by fitting linear mixed-effects models, with estimation errors (for sleep onset and wake-up time) as dependent variables. The fixed effects included age group, sex, day type (weekday or weekend), and levels of non-wear time in hip or wrist accelerometer data. Participant ID was modeled as a random intercept to account for repeated measures. These models were fitted using the lmer function from the lmerTest R package.[@lmerTest] To evaluate whether the algorithms preserved the relative ranking of individuals by SPT window duration, we categorized reference and estimated SPT durations into quintiles and calculated squared‐weighted Cohen’s kappa with corresponding confusion matrices.
 
 To assess the added value of optimisation, we also evaluated the HDCZA algorithm using the default settings as implemented in GGIR, which were originally designed for wrist-worn accelerometer data.
 
@@ -330,8 +318,6 @@ For wake-up time, the optimised HDCZA showed a mean difference of `r meanLoA(mer
 
 In terms of SPT window duration, the HDCZA yielded a mean difference of `r meanLoA(merged$diff_SptDuration_hdcza*60, F)[1]` minutes (LoA: `r meanLoA(merged$diff_SptDuration_hdcza*60, F)[2]` to `r meanLoA(merged$diff_SptDuration_hdcza*60, F)[3]`; *P* = `r format(round(t.test(merged$SptDuration_hdcza, merged$SptDuration_ref)$p.value, 3))`; RMSE = `r format(round(sqrt(mean((merged$diff_SptDuration_hdcza*60)^2)), 1))`), while the HorAngle algorithm showed comparable results (`r meanLoA(merged$diff_SptDuration_horangle*60, F)[1]` minutes; LoA: `r meanLoA(merged$diff_SptDuration_horangle*60, F)[2]` to `r meanLoA(merged$diff_SptDuration_horangle*60, F)[3]`; *P* = `r format(round(t.test(merged$SptDuration_horangle, merged$SptDuration_ref)$p.value, 3))`; RMSE = `r format(round(sqrt(mean((merged$diff_SptDuration_horangle*60)^2)), 1))`), see bottom row of Figure \@ref(fig:blandAltman).
 
-MAE values followed similar trends: for sleep onset, `r maeCI(merged$diff_sleeponset_hdcza*60)` in the HDCZA and `r maeCI(merged$diff_sleeponset_horangle*60)` in the HorAngle; for wake-up time, `r maeCI(merged$diff_wakeup_hdcza*60)` and `r maeCI(merged$diff_wakeup_horangle*60)`; and for SPT window, `r maeCI(merged$diff_SptDuration_hdcza*60)` and `r maeCI(merged$diff_SptDuration_horangle*60)`.
-
 The HDCZA and HorAngle algorithms both resulted in a similar proportion of nights falling within the lowest error threshold (\<60 minutes), 72.3% and 74.4% respectively, Table \@ref(tab:errorNights). Classification of participants into quintiles of SPT duration showed moderate agreement with the reference (weighted κ = 0.56 for HDCZA and 0.58 for HorAngle, p < 0.001), with most misclassifications occurring between adjacent quintiles, see Table S2 and Table S3 in the Supplement.
 
 Examples of SPT window estimates from the HDCZA and the HorAngle algorithms can be found in the Supplementary Material (Figures S1 to S3).
@@ -355,7 +341,7 @@ detach(vars)
 
 This study proposes two candidate algorithms to estimate the SPT window from hip-worn accelerometers as widely used by several large cohort studies around the world. Firstly, we optimised the parameters for the HDCZA algorithm, originally designed for wrist-based data, and we introduced and optimised the HorAngle algorithm, which leverages posture-related information to estimate the SPT window. Both approaches were evaluated against a reference combining wrist-worn accelerometers and sleep diaries, which has demonstrated value in the previous studies.[@van2015] Our findings show similar performance of these two algorithms to estimate the SPT window based on hip accelerometer data, offering valuable alternatives in studies using 24-hour hip accelerometer data monitoring.
 
-Although we refer to “sleep” throughout this study, it is important to note that we are not measuring sleep in the physiological or neurological sense. Our methods estimate the sleep period time window based on movement patterns, not direct indicators of sleep such as those captured via PSG. This distinction is critical, particularly in the context of free-living conditions, where neurological measurements are not feasible and no true gold standard for SPT detection exists.[@McVeigh2016a]
+Although we refer to “sleep” throughout this study, it is important to note that we are not measuring sleep in the physiological or neurological sense. Our methods estimate the SPT window based on movement patterns, not direct indicators of sleep such as those captured via PSG. This distinction is critical, particularly in the context of free-living conditions, where neurological measurements are not feasible and no true gold standard for SPT detection exists.[@McVeigh2016a]
 
 The HorAngle algorithm, which leverages the angle of the longitudinal axis as a proxy for trunk orientation during sleep, performed comparably or slightly better than the optimised HDCZA in some metrics, suggesting it is particularly better suited for hip data. However, a potential limitation is that HorAngle depends on the accurate identification of the accelerometer axis aligned with the body’s longitudinal axis. The intended axis to align with the longitudinal axis of the body is usually specified by the manufactured as the Y axis. However, this may vary across accelerometer brands and, in some studies the orientation of attachment is not properly controlled, for example when  participant are instructed to carry the accelerometer in a pocket. Further, body shape and clothing may affect the orientation of the axis Y of the accelerometer relative to the longitudinal axis.
 
@@ -528,7 +514,7 @@ flextable(results_pretty) %>%
 
 *Table S2: Confusion matrix for quintile classification of SPT duration (HDCZA vs. reference). Cells show n, row %. Weighted Cohen's kappa (squared) = 0.556, p <0.001. N = 519.*
 
-```{r errorNights, echo=FALSE}
+```{r quintileHDCZA, echo=FALSE}
 
 # table script in scripts/tab_nights_by_error.R
 ft_hdcza = NULL
@@ -539,13 +525,13 @@ ft_hdcza
 
 *Table S3: Confusion matrix for quintile classification of SPT duration (HorAngle vs. reference). Cells show n, row %. Weighted Cohen's kappa (squared) = 0.575, p <0.001. N = 519.*
 
-```{r errorNights, echo=FALSE}
+```{r quintileHorAngle, echo=FALSE}
 
 # table script in scripts/tab_nights_by_error.R
 ft_hdcza = NULL
-load("../results/tables/tabS_quintile_confusion_HDCZA.RData")
+load("../results/tables/tabS_quintile_confusion_HorAngle.RData")
 
-ft_hdcza
+ft_horangle
 ```
 
 \newpage

@@ -66,7 +66,6 @@ build_confusion_flextable <- function(cm_fmt,
                                       caption_text,
                                       add_totals_hline = NULL) {
   ft <- flextable(cm_fmt) %>%
-    set_caption(caption_text) %>%
     autofit() %>%
     hline_top(part = "header", border = fp_border(color = "black", width = 2)) %>%
     hline_bottom(part = "header", border = fp_border(color = "black", width = 2))
