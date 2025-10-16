@@ -138,6 +138,11 @@ load("../results/report_vars.RData")
 
 # Updates
 
+## 2025-10-16
+
+1.  Apply feedback on text
+    -   Apply suggestions by Michael and Hansjoerg
+
 ## 2025-09-02
 
 1.  Apply feedback on text/results
@@ -211,27 +216,27 @@ load("../results/report_vars.RData")
 
 # Abstract
 
-**Background:** Accurately detecting the Sleep Period Time (SPT) window in the daily lives of participants is important for understanding the role of habitual sleep in health. Although actigraphy devices (accelerometry) are usually worn on the wrist, several large-scale studies have asked participants to wear these devices on the hip instead. Open-source algorithms are needed to ensure reproducibility, transparency, and value when estimating the SPT window.
+**Background:** Accurately detecting the Sleep Period Time (SPT) window in the daily lives of participants is important for understanding the role of habitual sleep in health. The placement of actigraphy devices (accelerometers) varies across studies; however, algorithms for detecting the SPT window have been developed mainly for wrist-worn data. Open-source algorithms are essential to ensure reproducibility, transparency, and reliability in estimating the SPT window.
 
 **Aims:** To optimise and evaluate two open-source algorithms, HDCZA and HorAngle, for estimating the SPT window based on hip-worn accelerometer data.
 
 **Methods:** A total of `r vars$N_abrains` children and `r vars$N_abate` adults wore wrist and hip accelerometers for six nights and completed a sleep diary. A previously established algorithm that combines wrist and diary data was used as a reference for estimating the SPT window. The HDCZA and HorAngle algorithm parameters were optimised using Bayesian optimisation on 60% of the sample, and evaluated independently in the remaining 40%.
 
-**Results:** Mean absolute errors (MAE) were 57 minutes (95% CI: 49–65; root mean square error [RMSE] = 111) for sleep onset and 47 minutes (95% CI: 40–54; RMSE = 97) for wake-up time using HDCZA, compared to 53 minutes (95% CI: 45–60; RMSE = 111) and 53 minutes (95% CI: 44–61; RMSE = 112) with HorAngle. For the sleep period time (SPT) window, MAE was 80 minutes (95% CI: 71–89; RMSE = 132) for HDCZA and 77 minutes (95% CI: 69–86; RMSE = 128) for HorAngle. No significant difference in SPT window duration was found (*P* = `r round(summary(lmerTest::lmer(diff_SptDuration_hdcza ~ 1 + (1 | ID), data = merged))$coefficients[1, "Pr(>|t|)"], 3)` and *P* = `r round(summary(lmerTest::lmer(diff_SptDuration_horangle ~ 1 + (1 | ID), data = merged))$coefficients[1, "Pr(>|t|)"], 3)`) for the HDCZA and the HorAngle algorithms respectively. The proportion of outliers (defined as a difference of \>2 hours) for the HDCZA and the HorAngle algorithms was `r round(sum(abs(merged$diff_sleeponset_hdcza) >= 2) / nrow(merged)*100, 1)`% *versus* `r round(sum(abs(merged$diff_sleeponset_horangle) >= 2) / nrow(merged)*100, 1)`%, and `r round(sum(abs(merged$diff_wakeup_hdcza) >= 2) / nrow(merged)*100, 1)`% *versus* `r round(sum(abs(merged$diff_wakeup_horangle) >= 2) / nrow(merged)*100, 1)`% for wake-up. Both algorithms showed moderate agreement with the reference in ranking individuals by sleep duration (quintile weighted κ ≈ 0.56–0.58). Differences were not associated with age or sex, but with non-wear time.
+**Results:** Mean absolute errors (MAE) were 57 minutes (95% CI: 49–65; root mean square error [RMSE] = 111) for sleep onset and 47 minutes (95% CI: 40–54; RMSE = 97) for wake-up time using HDCZA, compared to 53 minutes (95% CI: 45–60; RMSE = 111) and 53 minutes (95% CI: 44–61; RMSE = 112), respectively, with HorAngle. For the SPT window, MAE was 80 minutes (95% CI: 71–89; RMSE = 132) for HDCZA and 77 minutes (95% CI: 69–86; RMSE = 128) for HorAngle. No significant difference in SPT window duration was found (*P* = `r round(summary(lmerTest::lmer(diff_SptDuration_hdcza ~ 1 + (1 | ID), data = merged))$coefficients[1, "Pr(>|t|)"], 3)` and *P* = `r round(summary(lmerTest::lmer(diff_SptDuration_horangle ~ 1 + (1 | ID), data = merged))$coefficients[1, "Pr(>|t|)"], 3)`) for the HDCZA and the HorAngle algorithms, respectively. The proportion of outliers (defined as a difference of \>2 hours) for the HDCZA and the HorAngle algorithms was `r round(sum(abs(merged$diff_sleeponset_hdcza) >= 2) / nrow(merged)*100, 1)`% *versus* `r round(sum(abs(merged$diff_sleeponset_horangle) >= 2) / nrow(merged)*100, 1)`%, and `r round(sum(abs(merged$diff_wakeup_hdcza) >= 2) / nrow(merged)*100, 1)`% *versus* `r round(sum(abs(merged$diff_wakeup_horangle) >= 2) / nrow(merged)*100, 1)`% for wake-up. Both algorithms showed moderate agreement with the reference in ranking individuals by sleep duration (quintile weighted κ ≈ 0.56–0.58). Differences were not associated with age or sex, but with non-wear time.
 
-**Conclusions:** We demonstrate value of two open-source algorithms for detecting the SPT window from hip data in the daily life of participants in large observational studies. While HDCZA requires no additional sensor-specific parameters, HorAngle depends on accurate axis identification.
+**Conclusions:** We demonstrate the value of two open-source algorithms for detecting the SPT window from hip data in the daily life of participants in observational studies. While HDCZA requires no additional sensor-specific parameters, HorAngle depends on accurate axis identification.
 
 \newpage
 
 # Introduction
 
-The sleep period time (SPT) window refers to the time between sleep onset and the end of sleep.[@van2018] This period is a key metric for studying sleep in both clinical and population-based studies. Major health organisations, including the American Academy of Sleep Medicine and the World Health Organisation, base their sleep duration recommendations on the SPT.[@who2019; @Watson2015a; @paruthi2016]
+The sleep period time (SPT) window refers to the time between sleep onset and the end of sleep.[@van2018] This period is a key metric for studying sleep in both clinical and population-based studies. Major health organisations, including the American Academy of Sleep Medicine and the World Health Organisation, base their sleep duration recommendations on the SPT window.[@who2019; @Watson2015a; @paruthi2016]
 
-Wrist-worn actigraphy is widely used for estimating the SPT window in the daily life of study participants.[@Patterson2023] However, a number of population-based cohorts, such as NAKO (Germany),[@Weber2024] Tromsø (Norway),[@Sagelv2019] ELSA (Brazil),[@de2023] Raine (Australia),[@McVeigh2016] and OPACH (United States),[@LaCroix2017] with a combined sample size of \>85,000 participants across a wide age range have adopted hip-worn accelerometers for 24-hour activity monitoring. All these studies store unprocessed 'raw' acceleration values in gravitational units, as opposed to pre-processed 'count' values. Further, most of these studies did not employ a sleep diary. The advantages of raw value collection are increased analytical freedom and the ability to re-use algorithms across sensor brands. This form of actigraphy is commonly referred to as accelerometry in reference to the acceleration sensor.
+Wrist-worn actigraphy is widely used for estimating the SPT window in the daily life of study participants.[@Patterson2023] However, a number of population-based cohorts have adopted hip-worn accelerometers for 24-hour activity monitoring. Examples include as NAKO (Germany),[@Weber2024] Tromsø (Norway),[@Sagelv2019] ELSA (Brazil),[@de2023] Raine (Australia),[@McVeigh2016] and OPACH (United States),[@LaCroix2017] with a combined sample size of \>85,000 participants with valid accelerometer data across a wide age range. All these studies store unprocessed 'raw' acceleration values in gravitational units, as opposed to pre-processed 'count' values. Further, most of these studies did not employ a sleep diary, which necessitates relying solely on actigraphy to detect the SPT window. The advantages of raw value collection are increased analytical freedom and the ability to re-use algorithms across sensor brands. This form of actigraphy is commonly referred to as accelerometry in reference to the acceleration sensor.
 
 No algorithms have been reported in the literature for classifying the SPT window from raw hip-worn accelerometer data. However, open-source R package GGIR as widely used for wrist-worn accelerometer data offers two algorithms that have not been optimized and evaluated yet for data from the hip.
 
-In order to optimize and evaluate algorithms for accelerometer data a reference method is needed that can consider the full 24 hour window.[@McVeigh2016a] Although polysomnography (PSG) is the gold standard for classifying sleep, it is not feasible to be worn continuously 24/7. This is important because the decision whether to count an evening nap in front of the television or a late morning nap towards the start or end of an SPT window is then driven by the decision of the participant whether to wear the PSG or not, and not based on a standardized methodology. Instead, a method based on wrist-worn accelerometer data and guided by a sleep diary offers a reference method able consider the entire day.
+In order to optimize and evaluate algorithms for accelerometer data a reference method is needed that can consider the full 24 hour window.[@McVeigh2016a] Although polysomnography (PSG) is the gold standard for classifying sleep, it is not feasible to be worn continuously over a measurement period of multiple hours or days. As a result, whether short naps near nighttime, such as an evening nap in front of the television, are included in the main sleep period depends on when participants choose to wear the PSG, rather than on a standardized methodology. Instead, a method based on wrist-worn accelerometer data, guided by a sleep diary, offers a reference method that captures 24-hour sleep-wake patterns over multiple days, something not feasible with PSG.
 
 In this study, we aimed to optimise and evaluate two existing algorithms[@migueles2019] for hip-worn accelerometer data in children and adults by using a reference method that detects SPT window based on wrist-accelerometer data guided by sleep diary.
 
@@ -239,7 +244,7 @@ In this study, we aimed to optimise and evaluate two existing algorithms[@miguel
 
 ## Study Population
 
-The data for this study were derived from the baseline assessments of two clinical trials: ActiveBrains[@Cadenas-Sánchez2016] and ACTIBATE trials.[@Sanchez-Delgado2015] The ActiveBrains trial included 109 children (41% girls) aged 8–12 years with overweight or obesity, while the ACTIBATE trial enrolled 194 sedentary young adults (65% women) aged 18–35 years. The data were split into an optimization and a test set by taking a random subset of 60% and 40% from each cohort (n = 181 and n = 122, respectively).
+The data for this study were derived from the baseline assessments of two clinical trials: ActiveBrains[@Cadenas-Sánchez2016] and ACTIBATE trials.[@Sanchez-Delgado2015] The ActiveBrains trial included 109 children (41% girls) aged 8–12 years with overweight or obesity, while the ACTIBATE trial enrolled 194 sedentary, healthy, young adults (65% women) aged 18–35 years. The data were split into an optimization and a test set by taking a random subset of 60% and 40% from each cohort (n = 181 and n = 122, respectively).
 
 Written informed consent was obtained from all participants in the ACTIBATE trial and from the parents or legal guardians of the children in ActiveBrains. Both trials were approved by the Ethics Committee of the University of Granada and were registered at ClinicalTrials.gov (ActiveBrains: NCT02295072; ACTIBATE: NCT02365129).
 
@@ -283,7 +288,9 @@ The full data set was split into a training set (n = 181, 60%) and a test set (n
 
 First, we used the training set to compare two combinations of search ranges for the 'HDCZA_threshold' parameter as used by the HDCZA algorithm in a 3-fold cross-validation in the full training set (fold size was 1/3 of the training set), see Table \@ref(tab:tabParameters). This was done to narrow the search space and to reduce the risk of overfitting. To identify the most robust set of parameter ranges we used the product of the mean RMSE and standard deviation of the RMSE across folds as a selection criterion to balance both average performance and stability across data splits. Next, the most robust set of search ranges were used for the final optimisation.
 
-Next, the parameters for both HDCZA and HorAngle were then optimised in the full training set and the test set was used for the final evaluation of model performance. Here, the parameters were optimised using the “ParBayesianOptimization” R package for Bayesian optimisation.[@ParBayesianOptimization] This was configured to use 8 initial points and 20 iterations for the cross-validation as used for HDCZA and 10 initial points and 50 iterations for training the final model as used for both algorithms. Further, the Expected Improvement acquisition function was selected to guide the optimisation.
+The parameters for both HDCZA and HorAngle were then optimised in the full training set and the test set was used for the final evaluation of model performance. Here, the parameters were optimised using the “ParBayesianOptimization” R package for Bayesian optimisation.[@ParBayesianOptimization] This was configured to use 8 initial points and 20 iterations for the cross-validation as used for HDCZA and 10 initial points and 50 iterations for training the final model as used for both algorithms. Further, the expected improvement acquisition function was selected to guide the optimisation.
+
+The search space for each algorithm parameter can be found in Table \@ref(tab:tabParameters).
 
 # Statistics
 
@@ -348,11 +355,11 @@ detach(vars)
 
 This study proposes two candidate algorithms to estimate the SPT window from hip-worn accelerometers as widely used by several large cohort studies around the world. Firstly, we optimised the parameters for the HDCZA algorithm, originally designed for wrist-based data, and we introduced and optimised the HorAngle algorithm, which leverages posture-related information to estimate the SPT window. Both approaches were evaluated against a reference combining wrist-worn accelerometers and sleep diaries, which has demonstrated value in the previous studies.[@van2015] Our findings show similar performance of these two algorithms to estimate the SPT window based on hip accelerometer data, offering valuable alternatives in studies using 24-hour hip accelerometer data monitoring.
 
-Although we refer to “sleep” throughout this study, it is important to note that we are not measuring sleep in the physiological or neurological sense. Our methods estimate the sleep period time window based on movement patterns, not direct indicators of sleep such as those captured via polysomnography. This distinction is critical, particularly in the context of free-living conditions, where neurological measurements are not feasible and no true gold standard for SPT detection exists.[@McVeigh2016a]
+Although we refer to “sleep” throughout this study, it is important to note that we are not measuring sleep in the physiological or neurological sense. Our methods estimate the sleep period time window based on movement patterns, not direct indicators of sleep such as those captured via PSG. This distinction is critical, particularly in the context of free-living conditions, where neurological measurements are not feasible and no true gold standard for SPT detection exists.[@McVeigh2016a]
 
-The HorAngle algorithm, which leverages the angle of the longitudinal axis as a proxy for trunk orientation during sleep, performed comparably or slightly better than the optimised HDCZA in some metrics, suggesting it is particularly better suited for hip data. However, a potential limitation is that HorAngle depends on the accurate identification of the accelerometer axis aligned with the body’s longitudinal axis. The intended axis to align with the longitudinal axis of the body is usually specified by the manufactured as the Y axis. However, this may vary across accelerometer brands and, in some studies, the orientation of attachment is not properly controlled for such as studies instructing the participant to carry the accelerometer in a pocket. Further, body shape and clothing may affect the orientation of the axis Y of the accelerometer relative to the longitudinal axis.
+The HorAngle algorithm, which leverages the angle of the longitudinal axis as a proxy for trunk orientation during sleep, performed comparably or slightly better than the optimised HDCZA in some metrics, suggesting it is particularly better suited for hip data. However, a potential limitation is that HorAngle depends on the accurate identification of the accelerometer axis aligned with the body’s longitudinal axis. The intended axis to align with the longitudinal axis of the body is usually specified by the manufactured as the Y axis. However, this may vary across accelerometer brands and, in some studies the orientation of attachment is not properly controlled, for example when  participant are instructed to carry the accelerometer in a pocket. Further, body shape and clothing may affect the orientation of the axis Y of the accelerometer relative to the longitudinal axis.
 
-The proportion of nights with large differences compared with our reference values (\>2 hours) was similar for the HDCZA and the HorAngle algorithms. Linear mixed models indicated consistent performance across both children and adults, suggesting that the algorithms are applicable across age groups and sexes. However, these models also identified non-wear time as a source of residual error, which was associated with poorer accuracy in specific models. This highlights the need for further research into effective strategies for handling missing data caused by non-wear, including potential imputation methods.
+The proportion of nights showing large differences from our reference values (\>2 hours) was comparable between the HDCZA and HorAngle algorithms. Linear mixed models indicated consistent performance across both children and adults, suggesting that the algorithms are applicable across age groups and sexes. However, these models also identified non-wear time as a source of residual error, which was associated with poorer accuracy in specific models. This highlights the need for further research into effective strategies for handling missing data due to non-wear, including the development of suitable imputation methods.
 
 Previous efforts to estimate the SPT window using hip-worn accelerometers have relied primarily on algorithms developed for proprietary activity count data. Some examples include work by Tudor-Locke et al. (2014),[@Tudor-Locke2014] Tracy et al. (2014),[@Tracy2014] and McVeigh et al. (2016),[@McVeigh2016a] which applied rule-based approaches to identify sleep intervals based on thresholds or changes in activity counts. Although the underlying algorithm to derive these activity counts has been published,[@Neishabouri2022] we chose not to implement these methods in the present analysis for two reasons. First, fair method comparisons require testing in independent datasets rather than re-optimizing or re-applying algorithms on the same data used for their development. Second, we prioritized approaches based on raw accelerometer metrics (e.g., acceleration in gravitational units, posture angles), which are more interpretable and generalizable than abstract count units. Direct numerical comparison with prior findings is also limited by differences in reference standards. The earlier studies evaluated algorithms against visual inspection of accelerometer traces, which carries a risk of correlated errors because the same data source informs both algorithm and reference. By contrast, our study relied on an independent criterion measure, which provides a more robust assessment of validity.
 
@@ -364,7 +371,7 @@ Some other implementations have explored machine learning to classify sleep vers
 
 Both the HorAngle and HDCZA algorithms are implemented in the permissively licensed open-source GGIR R package,[@migueles2019] ensuring compatibility with established GGIR pipelines already used in large epidemiological cohorts (e.g., NAKO, ELSA, Tromsø). This facilitates direct application of our methods within existing workflows and supports replication across diverse datasets. Additionally, the code and materials for the application of the Bayesian optimisation, and all the analyses conducted for the present study are available in an open-source GitHub repository (https://github.com/jhmigueles/spt_detection_hip).
 
-Our findings have implications for sleep research in epidemiological cohorts using hip-worn accelerometers. As seen in large-scale cohort studies, hip placement is still frequently chosen for 24-hour physical activity monitoring, yet existing sleep estimation methods for wrist-worn accelerometer data are suboptimal when applied to such data. This study provides validated, open-source methods that can improve the extraction of sleep metrics without requiring auxiliary information like sleep diaries, thus increasing scalability and reproducibility while decreasing participant burden. Example GGIR function calls using the validated optimised parameters are available in the Supplement.
+Our findings have implications for sleep research in epidemiological cohorts using hip-worn accelerometers. As seen in large-scale cohort studies, hip placement is frequently chosen for 24-hour physical activity monitoring, yet existing sleep estimation methods for wrist-worn accelerometer data are suboptimal when applied to such data. This study provides validated, open-source methods that can improve the extraction of sleep metrics without requiring auxiliary information like sleep diaries, thus increasing scalability and reproducibility while decreasing participant burden. Example GGIR function calls using the validated optimised parameters are available in the Supplement.
 
 ## Strengths and Limitations
 
@@ -410,7 +417,7 @@ ft = flextable(table_data) %>%
   align(align = "left", part = "all") %>% 
   autofit() %>%
   set_caption("Definition of parameters, configuration in the referent method (wrist accelerometers guided by sleep logs) and parameters' bounds used for the optimisation of the SPT estimation algorithms.") %>%
-  add_footer_lines("SPT: sleep period time.")
+  add_footer_lines("SPT: sleep period time; SIB: sustained inactivity bout; HDCZA: Heuristic algorithm looking at Distribution of Change in Z-Angle.")
 
 # Show the table
 ft
@@ -418,7 +425,7 @@ ft
 
 \newpage
 
-```{r HDCZAplot, echo=FALSE, fig.cap="Optimisation output of parameters for the HDCZA algorithm.", fig.height=10, fig.res=300, fig.width=8, message=FALSE, warning=FALSE}
+```{r HDCZAplot, echo=FALSE, fig.cap="Optimisation output of parameters for the HDCZA algorithm. Star indicates the optimized value.", fig.height=10, fig.res=300, fig.width=8, message=FALSE, warning=FALSE}
 
 # Figure generated in scripts/fig_optimisation.R
 if (file.exists("../results/figures/fig1_optimizationHDCZA.png")) {
@@ -426,7 +433,7 @@ if (file.exists("../results/figures/fig1_optimizationHDCZA.png")) {
 }
 ```
 
-```{r HorAngleplot, echo=FALSE, fig.cap="Optimisation output of parameters for the HorAngle algorithm.", fig.height=10, fig.res=300, fig.width=8, message=FALSE, warning=FALSE}
+```{r HorAngleplot, echo=FALSE, fig.cap="Optimisation output of parameters for the HorAngle algorithm. Star indicates the optimized value.", fig.height=10, fig.res=300, fig.width=8, message=FALSE, warning=FALSE}
 
 # Figure generated in scripts/fig_optimization.R
 
@@ -568,7 +575,7 @@ if (file.exists("../results/figures/figS3_example1.png")) {
 
 ```
 
-*Figure S1: Classification of a example night guided by sleeplog in wrist data, and by HDCZA and HorAngle in hip data. In this example, both algorithms show a similar performance compared with the reference.*
+*Figure S1: Classification of a example night guided by sleeplog in wrist data, and by HDCZA and HorAngle in hip data. In this example, both algorithms show a similar performance compared to the reference method.*
 
 ```{r plotBadHDCZA, echo=FALSE,  fig.height=7, fig.width=7}
 
@@ -578,7 +585,7 @@ if (file.exists("../results/figures/figS4_example2.png")) {
 }
 ```
 
-*Figure S2: Classification of an example night guided by sleeplog in wrist data, and by HDCZA and HorAngle in hip data. In this example the HorAngle estimates are closer to the referent method than the HDCZA algorithm.*
+*Figure S2: Classification of an example night guided by sleeplog in wrist data, and by HDCZA and HorAngle in hip data. In this example the HorAngle estimates are closer to the reference method than the HDCZA algorithm.*
 
 ```{r plotBadHorAngle, echo=FALSE,  fig.height=7, fig.width=7}
 
@@ -588,7 +595,7 @@ if (file.exists("../results/figures/figS5_example3.png")) {
 }
 ```
 
-*Figure S3: Classification of a example night guided by sleeplog in wrist data, and by HDCZA and HorAngle in hip data. In this example the HorAngle estimates wakeup time earlier than the reference method, while HDCZA seems to be agree better*
+*Figure S3: Classification of a example night guided by sleeplog in wrist data, and by HDCZA and HorAngle in hip data. In this example the HorAngle estimates wakeup time earlier than the reference method, while HDCZA seems to agree better with the reference method.*
 
 \newpage
 
