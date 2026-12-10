@@ -47,12 +47,13 @@ g = ggplot(long, aes(sample = d)) + stat_qq(alpha = .4, size = .8) + stat_qq_lin
 ggsave("submission/Scientific Reports/r1/results/figures/qq_differences.png", g, width = 9, height = 7, dpi = 300)
 
 # ---- Revised Bland-Altman figures (Figure 3 and Figure S6) ----
-ba = function(a, v, show_x = TRUE, show_y = TRUE) {
+ba = function(a, v, show_x = TRUE, show_y = TRUE, wrap_x = FALSE) {
   r = res[algorithm == algos[[a]] & outcome == outs[[v]]]
   df = data.frame(m = (merged[[paste0(v, "_", a)]] + merged[[paste0(v, "_ref")]]) / 2,
                   d = merged[[paste0("diff_", v, "_", a)]] * 60)
   xl = if (v == "SptDuration") "Mean of reference and algorithm (h)" else
-    "Mean of reference and algorithm (clock time, h since preceding midnight)"
+    paste0("Mean of reference and algorithm", if (wrap_x) "\n" else " ",
+           "(clock time, h since preceding midnight)")
   ggplot(df, aes(m, d)) + geom_point(alpha = .5, size = 1) +
     geom_hline(yintercept = r$bias, colour = "blue") +
     geom_hline(yintercept = c(r$loa_lo, r$loa_hi), colour = "red", linetype = "dashed") +
@@ -69,7 +70,9 @@ if (requireNamespace("patchwork", quietly = TRUE)) {
       (ba("hdcza", "wakeup") | ba("horangle", "wakeup", show_y = FALSE)) /
       (ba("hdcza", "SptDuration") | ba("horangle", "SptDuration", show_y = FALSE))
   ggsave("submission/Scientific Reports/r1/results/figures/fig3_BlandAltman_r1.png", p, width = 10, height = 11, dpi = 300)
-  p6 = ba("hdcza_default", "sleeponset") | ba("hdcza_default", "wakeup", show_y = FALSE) |
+  # Figure S6: panels side by side, so the long x-axis titles go on two lines
+  p6 = ba("hdcza_default", "sleeponset", wrap_x = TRUE) |
+       ba("hdcza_default", "wakeup", show_y = FALSE, wrap_x = TRUE) |
        ba("hdcza_default", "SptDuration", show_y = FALSE)
   ggsave("submission/Scientific Reports/r1/results/figures/figS6_BlandAltmanDefaultHDCZA_r1.png", p6, width = 13, height = 4.5, dpi = 300)
 }
