@@ -1,0 +1,49 @@
+algorithm,flag,outcome,pct_nights_flagged,n_nights,n_participants,bias,mae,median_ae,pct_within_30,pct_within_60,pct_gt_120,loa_naive_lo,loa_naive_hi
+HDCZA (optimised),none,Sleep onset,0,663,120,-11.5,38.5,10.5,68.6,80.7,10,-161.6,138.6
+HDCZA (optimised),none,Wake-up time,0,663,120,1.4,31.5,9.4,76,86.4,7.2,-141,143.9
+HDCZA (optimised),none,SPT duration,0,663,120,12.9,55.4,24.8,56.3,71.8,14.3,-169.8,195.7
+HDCZA (optimised),invalid fraction > 0.05,Sleep onset,14.2,569,117,-12.6,39.6,11,67.8,80,10.5,-166.1,140.8
+HDCZA (optimised),invalid fraction > 0.05,Wake-up time,14.2,569,117,2.8,31.3,9.5,75.7,86.8,6.9,-140.8,146.3
+HDCZA (optimised),invalid fraction > 0.05,SPT duration,14.2,569,117,15.4,57.1,25.7,54.8,71.4,14.6,-171.2,202
+HDCZA (optimised),invalid fraction > 0.10,Sleep onset,7.5,613,118,-11.8,38.7,10.4,68.5,80.3,10.1,-162.2,138.7
+HDCZA (optimised),invalid fraction > 0.10,Wake-up time,7.5,613,118,3.1,30.1,9.4,76.5,87.1,6.4,-136,142.1
+HDCZA (optimised),invalid fraction > 0.10,SPT duration,7.5,613,118,14.8,55.6,25.1,56,71.9,14.4,-167.6,197.3
+HDCZA (optimised),invalid fraction > 0.20,Sleep onset,1.2,655,118,-11.8,38.5,10.4,68.7,80.6,9.9,-162.1,138.5
+HDCZA (optimised),invalid fraction > 0.20,Wake-up time,1.2,655,118,1.4,31.3,9.4,76.3,86.6,7.2,-141,143.7
+HDCZA (optimised),invalid fraction > 0.20,SPT duration,1.2,655,118,13.2,55.7,25.1,56.2,71.6,14.5,-170.5,196.8
+HDCZA (optimised),SPT < 4 h or > 13 h,Sleep onset,3.3,641,120,-11.4,35.3,10.3,69.3,81.7,8.9,-144.6,121.9
+HDCZA (optimised),SPT < 4 h or > 13 h,Wake-up time,3.3,641,120,3.4,26.9,9.2,77.5,88.1,5.6,-109.2,116
+HDCZA (optimised),SPT < 4 h or > 13 h,SPT duration,3.3,641,120,14.8,49.1,23.6,57.7,73.6,12,-138.3,167.9
+HDCZA (optimised),HDCZA vs HorAngle onset or wake differ > 1 h,Sleep onset,25.3,495,117,-9.6,28.6,8.9,74.1,85.7,6.7,-117.4,98.2
+HDCZA (optimised),HDCZA vs HorAngle onset or wake differ > 1 h,Wake-up time,25.3,495,117,8.6,20.1,8.6,80.8,92.3,2.8,-68,85.2
+HDCZA (optimised),HDCZA vs HorAngle onset or wake differ > 1 h,SPT duration,25.3,495,117,18.2,41.8,20.7,62.4,79.4,8.9,-112.2,148.6
+HDCZA (optimised),HDCZA vs HorAngle onset or wake differ > 2 h,Sleep onset,12.7,579,119,-10.6,30.7,10,71.5,83.8,6.9,-122.3,101.1
+HDCZA (optimised),HDCZA vs HorAngle onset or wake differ > 2 h,Wake-up time,12.7,579,119,6.6,22.1,8.7,78.9,90.5,3.5,-78.1,91.2
+HDCZA (optimised),HDCZA vs HorAngle onset or wake differ > 2 h,SPT duration,12.7,579,119,17.1,45.7,23.3,58.5,75,10.2,-121.8,156.1
+HDCZA (optimised),"any: invalid > 0.10, SPT < 4/> 13 h, disagreement > 1 h",Sleep onset,31.1,457,112,-9.4,29,8.9,74,85.3,6.8,-119.3,100.4
+HDCZA (optimised),"any: invalid > 0.10, SPT < 4/> 13 h, disagreement > 1 h",Wake-up time,31.1,457,112,10.5,18.7,8.3,81,93,2,-56.4,77.3
+HDCZA (optimised),"any: invalid > 0.10, SPT < 4/> 13 h, disagreement > 1 h",SPT duration,31.1,457,112,19.9,41.3,20.7,62.4,80.1,8.5,-107.4,147.2
+HorAngle (optimised),none,Sleep onset,0,663,120,-13.7,41.6,16.7,67,78.3,9.2,-161.3,133.8
+HorAngle (optimised),none,Wake-up time,0,663,120,5.2,31.3,10.9,75.9,86.1,6.6,-129.4,139.8
+HorAngle (optimised),none,SPT duration,0,663,120,18.9,62.3,31.6,48.6,66.7,15.7,-166.7,204.5
+HorAngle (optimised),invalid fraction > 0.05,Sleep onset,14,570,117,-10.3,41.1,16.7,67,78.4,9.5,-151.8,131.2
+HorAngle (optimised),invalid fraction > 0.05,Wake-up time,14,570,117,5.5,29.1,11.3,76.1,86.7,6,-108.6,119.6
+HorAngle (optimised),invalid fraction > 0.05,SPT duration,14,570,117,15.9,61.5,31.9,48.1,67.4,15.1,-168.5,200.3
+HorAngle (optimised),invalid fraction > 0.10,Sleep onset,7.4,614,118,-11.3,41.1,16.8,66.4,77.9,9.3,-151.1,128.5
+HorAngle (optimised),invalid fraction > 0.10,Wake-up time,7.4,614,118,5.7,29.1,10.6,76.4,86.5,6,-109.1,120.5
+HorAngle (optimised),invalid fraction > 0.10,SPT duration,7.4,614,118,17,61.5,31.6,48.4,66.9,15.1,-165.9,199.9
+HorAngle (optimised),invalid fraction > 0.20,Sleep onset,1.2,655,118,-12.8,41,16.7,67,78.2,9.2,-152.9,127.4
+HorAngle (optimised),invalid fraction > 0.20,Wake-up time,1.2,655,118,6.2,29.9,10.7,76,86.4,6.4,-112.4,124.8
+HorAngle (optimised),invalid fraction > 0.20,SPT duration,1.2,655,118,19,62.1,31.6,48.5,66.7,15.6,-166.2,204.1
+HorAngle (optimised),SPT < 4 h or > 13 h,Sleep onset,3,643,119,-14.5,39.5,16.4,68,79.2,8.4,-153.2,124.3
+HorAngle (optimised),SPT < 4 h or > 13 h,Wake-up time,3,643,119,4.7,28.7,10.6,77.1,87.2,5.3,-120.7,130.1
+HorAngle (optimised),SPT < 4 h or > 13 h,SPT duration,3,643,119,19.2,57.4,30.7,49.8,68.4,13.7,-147.5,185.8
+HorAngle (optimised),HDCZA vs HorAngle onset or wake differ > 1 h,Sleep onset,25.3,495,117,-11.5,29.8,13.9,74.9,86.1,4.8,-114.6,91.6
+HorAngle (optimised),HDCZA vs HorAngle onset or wake differ > 1 h,Wake-up time,25.3,495,117,9.6,21.5,9.8,80.4,91.5,2.8,-68.4,87.6
+HorAngle (optimised),HDCZA vs HorAngle onset or wake differ > 1 h,SPT duration,25.3,495,117,21.1,43.8,25.3,57,77.6,7.9,-104,146.2
+HorAngle (optimised),HDCZA vs HorAngle onset or wake differ > 2 h,Sleep onset,12.7,579,119,-14.6,32.9,15.2,70.5,81.9,5.5,-121.3,92.2
+HorAngle (optimised),HDCZA vs HorAngle onset or wake differ > 2 h,Wake-up time,12.7,579,119,9,23.8,10,78.4,89.1,3.5,-77,95.1
+HorAngle (optimised),HDCZA vs HorAngle onset or wake differ > 2 h,SPT duration,12.7,579,119,23.6,48.5,28.1,52.5,72.5,9.3,-109.2,156.4
+HorAngle (optimised),"any: invalid > 0.10, SPT < 4/> 13 h, disagreement > 1 h",Sleep onset,30.6,460,113,-11.5,30.8,14.6,74.1,85.4,5.2,-117.7,94.6
+HorAngle (optimised),"any: invalid > 0.10, SPT < 4/> 13 h, disagreement > 1 h",Wake-up time,30.6,460,113,11.2,20.9,9.8,80.4,91.7,2.4,-61.5,83.9
+HorAngle (optimised),"any: invalid > 0.10, SPT < 4/> 13 h, disagreement > 1 h",SPT duration,30.6,460,113,22.7,44.4,25.9,56.3,77.4,7.8,-102.7,148.1

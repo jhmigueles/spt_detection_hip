@@ -46,6 +46,23 @@ paper/*.pdf
 paper/*.docx
 paper/*.tex
 paper/*.html
+# submission/ is private except the R1 analysis scripts and aggregated results
+submission/*
+!submission/Scientific Reports/
+submission/Scientific Reports/*
+!submission/Scientific Reports/r1/
+submission/Scientific Reports/r1/*
+!submission/Scientific Reports/r1/scripts/
+submission/Scientific Reports/r1/scripts/00_run_all.R
+submission/Scientific Reports/r1/scripts/run_01_optimisation.bat
+!submission/Scientific Reports/r1/results/
+submission/Scientific Reports/r1/results/nights_per_participant.csv
+submission/Scientific Reports/r1/results/participants_many_nights.csv
+submission/Scientific Reports/r1/results/meta_file_listing.txt
+submission/Scientific Reports/r1/results/*.rds
+!submission/Scientific Reports/r1/results/figures/*.png
+# Dropbox conflict copies
+*Copia en conflicto*
 
 # R Markdown & knitr artifacts
 *.utf8.md

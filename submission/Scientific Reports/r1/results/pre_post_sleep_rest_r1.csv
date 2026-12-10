@@ -1,0 +1,4 @@
+algorithm,nights,nights_pct,participants,pre_sleep_nights,post_wake_nights,nights_children,nights_young_adults,pct_nights_children,pct_nights_young_adults,median_error_h,median_hip_lying_pct,median_wrist_enmo_interval_mg,median_wrist_enmo_ref_spt_mg,pct_wrist_more_active_than_spt,loa_lo_all,loa_hi_all,loa_lo_without,loa_hi_without,n_nights_analysed,n_children_nights,n_young_adult_nights
+HDCZA (optimised),40,6,31,28,13,2,38,1.1,7.9,2.7,98,7.9,2.2,95.1,-171.2,193.8,-158,164.9,663,185,478
+HorAngle (optimised),46,6.9,31,32,15,4,42,2.2,8.8,2.8,99.2,8.1,2.3,89.4,-166.3,204,-153,168.5,663,185,478
+Either algorithm,64,9.7,41,47,20,5,59,2.7,12.3,2.8,98.8,8,2.3,92,,,,,663,185,478

@@ -1,0 +1,11 @@
+set,step,participants,nights,nights_excluded,participants_in_set
+test,Wrist reference nights (GGIR part4 full),121,837,,122
+test,Sleep diary available,121,824,13,122
+test,Wrist invalid time < 1/3 of night,121,808,16,122
+test,Reference within 1 h of diary (onset and wake-up),121,675,133,122
+test,Hip night retained in GGIR cleaned output (both algorithms),120,664,11,122
+test,HDCZA and HorAngle guider available (final),120,664,0,122
+train (wrist steps only),Wrist reference nights (GGIR part4 full),178,1220,,181
+train (wrist steps only),Sleep diary available,178,1204,16,181
+train (wrist steps only),Wrist invalid time < 1/3 of night,177,1184,20,181
+train (wrist steps only),Reference within 1 h of diary (onset and wake-up),177,1029,155,181

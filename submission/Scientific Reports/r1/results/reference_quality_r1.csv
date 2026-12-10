@@ -1,0 +1,64 @@
+tier_variable,algorithm,outcome,tier,n_nights,bias,mae,median_ae,pct_gt_120,loa_naive_lo,loa_naive_hi
+tier_diary,HDCZA (optimised),Sleep onset,<15 min,367,-14,35.6,8.8,9.8,-141.4,113.4
+tier_diary,HDCZA (optimised),Sleep onset,15-30 min,167,-15.5,43.6,14.8,10.2,-199.7,168.7
+tier_diary,HDCZA (optimised),Sleep onset,30-60 min,129,0.8,39.9,12.4,10.1,-158.4,160
+tier_diary,HDCZA (optimised),Sleep onset,>=60 min (excluded in main),131,-13.5,33.7,14,6.9,-120.8,93.8
+tier_diary,HDCZA (optimised),Wake-up time,<15 min,367,3.5,26,8,5.7,-102.5,109.5
+tier_diary,HDCZA (optimised),Wake-up time,15-30 min,167,0,40.1,9.8,9.6,-199.9,199.9
+tier_diary,HDCZA (optimised),Wake-up time,30-60 min,129,-2.5,36.3,12.8,8.5,-147.2,142.2
+tier_diary,HDCZA (optimised),Wake-up time,>=60 min (excluded in main),131,8.9,21,8.6,1.5,-66.8,84.6
+tier_diary,HDCZA (optimised),SPT duration,<15 min,367,17.5,51.6,23.3,14.4,-143.9,178.9
+tier_diary,HDCZA (optimised),SPT duration,15-30 min,167,15.5,56.4,25.7,12.6,-174.8,205.8
+tier_diary,HDCZA (optimised),SPT duration,30-60 min,129,-3.3,64.9,24.6,16.3,-227,220.5
+tier_diary,HDCZA (optimised),SPT duration,>=60 min (excluded in main),131,22.4,48.6,30.5,9.2,-107.2,152
+tier_diary,HorAngle (optimised),Sleep onset,<15 min,367,-14.3,38.5,11.6,8.7,-151.1,122.5
+tier_diary,HorAngle (optimised),Sleep onset,15-30 min,167,-16.6,45,19.9,9,-181.5,148.3
+tier_diary,HorAngle (optimised),Sleep onset,30-60 min,129,-8.4,46.1,23.5,10.9,-162.2,145.5
+tier_diary,HorAngle (optimised),Sleep onset,>=60 min (excluded in main),131,-25.6,44,23.6,8.4,-145.6,94.3
+tier_diary,HorAngle (optimised),Wake-up time,<15 min,367,3.3,28.5,9.5,6.3,-115.1,121.7
+tier_diary,HorAngle (optimised),Wake-up time,15-30 min,167,8.4,34.4,11.9,7.2,-160.2,177.1
+tier_diary,HorAngle (optimised),Wake-up time,30-60 min,129,6.4,35.1,14,7,-122.6,135.5
+tier_diary,HorAngle (optimised),Wake-up time,>=60 min (excluded in main),131,12.2,35.9,11.9,8.4,-129.9,154.4
+tier_diary,HorAngle (optimised),SPT duration,<15 min,367,17.6,58.4,26.2,14.7,-158.4,193.6
+tier_diary,HorAngle (optimised),SPT duration,15-30 min,167,25,63.7,33,14.4,-162.1,212.1
+tier_diary,HorAngle (optimised),SPT duration,30-60 min,129,14.8,71.5,37.3,20.2,-194.7,224.4
+tier_diary,HorAngle (optimised),SPT duration,>=60 min (excluded in main),131,38.3,68.7,46.5,16,-141.3,217.9
+tier_diary,HDCZA (default),Sleep onset,<15 min,367,-47.8,58.3,12.2,17.4,-253.1,157.4
+tier_diary,HDCZA (default),Sleep onset,15-30 min,167,-42.1,58.4,18,15,-252.4,168.1
+tier_diary,HDCZA (default),Sleep onset,30-60 min,129,-24.2,44.9,9.1,10.1,-219.3,170.9
+tier_diary,HDCZA (default),Sleep onset,>=60 min (excluded in main),131,-18.3,29.2,7.5,4.6,-109.5,72.8
+tier_diary,HDCZA (default),Wake-up time,<15 min,367,14.2,34.8,7.1,7.9,-145,173.3
+tier_diary,HDCZA (default),Wake-up time,15-30 min,167,13.2,38.6,8,10.2,-171,197.5
+tier_diary,HDCZA (default),Wake-up time,30-60 min,129,1.8,39.8,10.7,7,-202,205.6
+tier_diary,HDCZA (default),Wake-up time,>=60 min (excluded in main),131,7.8,20,6.1,2.3,-74.2,89.7
+tier_diary,HDCZA (default),SPT duration,<15 min,367,61.7,80,41.2,23.2,-162.1,285.5
+tier_diary,HDCZA (default),SPT duration,15-30 min,167,55.4,65.9,24.4,21,-113,223.7
+tier_diary,HDCZA (default),SPT duration,30-60 min,129,26,61.6,24.5,14,-198.4,250.3
+tier_diary,HDCZA (default),SPT duration,>=60 min (excluded in main),131,26.1,44.6,27.6,8.4,-95.2,147.4
+tier_nonwear,HDCZA (optimised),Sleep onset,no wrist non-wear in SPT,417,-7,34.7,10.1,7.9,-144.4,130.4
+tier_nonwear,HDCZA (optimised),Sleep onset,wrist non-wear in SPT > 0,145,-20.9,43.8,13.3,13.1,-177.7,135.9
+tier_nonwear,HDCZA (optimised),Sleep onset,not available (first night),101,-16.5,46.3,11.5,13.9,-201.7,168.7
+tier_nonwear,HDCZA (optimised),Wake-up time,no wrist non-wear in SPT,417,6.7,29,8.7,6.2,-121,134.3
+tier_nonwear,HDCZA (optimised),Wake-up time,wrist non-wear in SPT > 0,145,2.2,30.9,9.9,7.6,-126.3,130.6
+tier_nonwear,HDCZA (optimised),Wake-up time,not available (first night),101,-21.1,43,9.5,10.9,-222.1,179.9
+tier_nonwear,HDCZA (optimised),SPT duration,no wrist non-wear in SPT,417,13.7,51.2,23.3,11.8,-158.3,185.6
+tier_nonwear,HDCZA (optimised),SPT duration,wrist non-wear in SPT > 0,145,23.1,59.5,25.3,17.2,-169,215.1
+tier_nonwear,HDCZA (optimised),SPT duration,not available (first night),101,-4.6,66.8,30.3,20.8,-212.6,203.4
+tier_nonwear,HorAngle (optimised),Sleep onset,no wrist non-wear in SPT,417,-12.5,40.4,16.7,7.7,-161.7,136.7
+tier_nonwear,HorAngle (optimised),Sleep onset,wrist non-wear in SPT > 0,145,-23.5,45.4,17.9,13.1,-166.7,119.8
+tier_nonwear,HorAngle (optimised),Sleep onset,not available (first night),101,-5.1,41.2,14.9,9.9,-150.5,140.4
+tier_nonwear,HorAngle (optimised),Wake-up time,no wrist non-wear in SPT,417,6.6,33.5,11.4,7,-140.7,154
+tier_nonwear,HorAngle (optimised),Wake-up time,wrist non-wear in SPT > 0,145,7.6,26.1,10.2,4.8,-92.7,107.8
+tier_nonwear,HorAngle (optimised),Wake-up time,not available (first night),101,-4.2,29.6,10,7.9,-125.6,117.2
+tier_nonwear,HorAngle (optimised),SPT duration,no wrist non-wear in SPT,417,19.1,61.3,31.6,14.4,-165.3,203.5
+tier_nonwear,HorAngle (optimised),SPT duration,wrist non-wear in SPT > 0,145,31,64.7,35.2,17.9,-150.6,212.6
+tier_nonwear,HorAngle (optimised),SPT duration,not available (first night),101,0.9,62.8,27.9,17.8,-191.7,193.5
+tier_nonwear,HDCZA (default),Sleep onset,no wrist non-wear in SPT,417,-42.9,56.6,12.8,15.1,-263.8,178
+tier_nonwear,HDCZA (default),Sleep onset,wrist non-wear in SPT > 0,145,-33.6,53.1,16.9,17.2,-194.8,127.5
+tier_nonwear,HDCZA (default),Sleep onset,not available (first night),101,-48.9,55.6,10.7,13.9,-242.1,144.2
+tier_nonwear,HDCZA (default),Wake-up time,no wrist non-wear in SPT,417,11.9,40,8.2,8.6,-183.8,207.6
+tier_nonwear,HDCZA (default),Wake-up time,wrist non-wear in SPT > 0,145,16.2,31.3,8.2,7.6,-96.1,128.6
+tier_nonwear,HDCZA (default),Wake-up time,not available (first night),101,3.2,30.8,5.3,7.9,-154.5,160.9
+tier_nonwear,HDCZA (default),SPT duration,no wrist non-wear in SPT,417,54.8,72.1,31.7,20.1,-157.6,267.2
+tier_nonwear,HDCZA (default),SPT duration,wrist non-wear in SPT > 0,145,49.1,75.9,34.6,24.1,-159.1,257.2
+tier_nonwear,HDCZA (default),SPT duration,not available (first night),101,52.1,71.8,26.9,18.8,-170,274.2

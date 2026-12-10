@@ -1,0 +1,5 @@
+algorithm,outcome,n_large_error_nights,median_hip_vs_diary_min,median_ref_vs_diary_min,pct_hip_more_than_1h_from_diary,pct_hip_closer_to_diary_than_ref
+HDCZA (optimised),Sleep onset,66,175.8,8.6,100,0
+HDCZA (optimised),Wake-up time,48,200.7,5.1,100,0
+HorAngle (optimised),Sleep onset,61,182.6,11.8,100,0
+HorAngle (optimised),Wake-up time,44,181.1,4.9,100,0

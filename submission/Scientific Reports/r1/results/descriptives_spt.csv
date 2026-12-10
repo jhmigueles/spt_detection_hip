@@ -1,0 +1,19 @@
+level,n,outcome,method,median,IQR,mean,SD_h,min,max
+night,663,sleeponset,ref,00:29,23:21 to 01:34,00:38,1.77,20:26,07:45
+night,663,sleeponset,hdcza,00:16,23:02 to 01:25,00:26,2.02,15:26,10:00
+night,663,sleeponset,horangle,00:11,23:03 to 01:21,00:24,1.96,15:37,07:36
+night,663,wakeup,ref,08:25,07:39 to 09:45,08:49,1.61,03:15,15:57
+night,663,wakeup,hdcza,08:30,07:45 to 09:54,08:51,1.93,19:14,17:49
+night,663,wakeup,horangle,08:30,07:45 to 10:02,08:55,1.79,21:53,16:38
+night,663,SptDuration,ref,8.36 h,7.05 h to 9.27 h,8.21 h,1.60,2.67 h,13.41 h
+night,663,SptDuration,hdcza,8.61 h,7.27 h to 9.63 h,8.42 h,1.86,1.94 h,17.60 h
+night,663,SptDuration,horangle,8.72 h,7.28 h to 9.66 h,8.52 h,1.86,1.90 h,16.06 h
+participant,120,sleeponset,ref,00:30,23:13 to 01:20,00:28,1.45,21:31,04:21
+participant,120,sleeponset,hdcza,00:13,23:17 to 01:06,00:18,1.43,21:31,05:19
+participant,120,sleeponset,horangle,00:17,23:16 to 01:01,00:15,1.41,20:30,05:23
+participant,120,wakeup,ref,08:36,08:04 to 09:10,08:47,1.08,06:55,13:41
+participant,120,wakeup,hdcza,08:40,08:09 to 09:13,08:47,1.21,06:06,13:53
+participant,120,wakeup,horangle,08:39,08:14 to 09:26,08:54,1.08,06:48,13:38
+participant,120,SptDuration,ref,8.17 h,7.66 h to 9.18 h,8.32 h,1.04,6.28 h,10.66 h
+participant,120,SptDuration,hdcza,8.42 h,7.89 h to 9.17 h,8.49 h,1.06,4.98 h,11.86 h
+participant,120,SptDuration,horangle,8.68 h,8.06 h to 9.35 h,8.67 h,1.14,5.14 h,13.42 h

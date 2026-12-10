@@ -1,0 +1,18 @@
+variable,level,N
+Age group,Child,185
+Age group,Adult,472
+Age group,,6
+Sex,female,373
+Sex,male,290
+Day type,Weekend,195
+Day type,Weekday,468
+Wrist non-wear,none,363
+Wrist non-wear,low,175
+Wrist non-wear,moderate,72
+Wrist non-wear,high,53
+Hip non-wear,none,484
+Hip non-wear,low,85
+Hip non-wear,moderate,44
+Hip non-wear,high,50
+Non-wear mismatch,0,514
+Non-wear mismatch,1,149

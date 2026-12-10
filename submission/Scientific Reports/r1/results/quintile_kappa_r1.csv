@@ -1,0 +1,3 @@
+level,algorithm,n,n_participants,kappa,ci_lo,ci_hi,exact_agreement_pct,within_one_pct
+participant,hdcza,120,120,0.629,0.463,0.714,38.3,82.5
+participant,horangle,120,120,0.571,0.434,0.68,37.5,75.8

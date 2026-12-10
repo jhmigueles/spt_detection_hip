@@ -1,0 +1,55 @@
+tier_variable,algorithm,outcome,term,estimate_min,p,overall_p
+tier_diary,HDCZA (optimised),Sleep onset,(Intercept),34.4467907052592,1.10358391354242e-14,0.237016063506304
+tier_diary,HDCZA (optimised),Sleep onset,tier15-30 min,10.3489474666213,0.099688173998943,0.237016063506304
+tier_diary,HDCZA (optimised),Sleep onset,tier30-60 min,6.40550984188477,0.364424149814589,0.237016063506304
+tier_diary,HDCZA (optimised),Wake-up time,(Intercept),26.6496087388412,1.18697787158945e-08,0.0672705748466118
+tier_diary,HDCZA (optimised),Wake-up time,tier15-30 min,12.2566140975334,0.0348182529340395,0.0672705748466118
+tier_diary,HDCZA (optimised),Wake-up time,tier30-60 min,10.7953018944275,0.105233296394269,0.0672705748466118
+tier_diary,HDCZA (optimised),SPT duration,(Intercept),50.7668787410406,1.30413635264196e-19,0.145738391034558
+tier_diary,HDCZA (optimised),SPT duration,tier15-30 min,5.94892902395653,0.386772376026647,0.145738391034558
+tier_diary,HDCZA (optimised),SPT duration,tier30-60 min,15.2952162747405,0.0514877903008124,0.145738391034558
+tier_diary,HorAngle (optimised),Sleep onset,(Intercept),38.7859933372651,9.76130570851195e-19,0.42244341704551
+tier_diary,HorAngle (optimised),Sleep onset,tier15-30 min,4.89645359310639,0.414627313426368,0.42244341704551
+tier_diary,HorAngle (optimised),Sleep onset,tier30-60 min,8.3245626161988,0.217651307655469,0.42244341704551
+tier_diary,HorAngle (optimised),Wake-up time,(Intercept),30.4330165851086,8.90441423633126e-12,0.78158650701852
+tier_diary,HorAngle (optimised),Wake-up time,tier15-30 min,1.32911679491368,0.809720629357748,0.78158650701852
+tier_diary,HorAngle (optimised),Wake-up time,tier30-60 min,4.43853157148841,0.48285382158835,0.78158650701852
+tier_diary,HorAngle (optimised),SPT duration,(Intercept),58.5425051266657,2.33503705880308e-26,0.166421225124069
+tier_diary,HorAngle (optimised),SPT duration,tier15-30 min,2.82351707700235,0.677388316077589,0.166421225124069
+tier_diary,HorAngle (optimised),SPT duration,tier30-60 min,14.505820472808,0.0598109637923959,0.166421225124069
+tier_diary,HDCZA (default),Sleep onset,(Intercept),54.9043297102684,1.95965354637433e-16,0.668144398178351
+tier_diary,HDCZA (default),Sleep onset,tier15-30 min,4.10172622924014,0.651505289831031,0.668144398178351
+tier_diary,HDCZA (default),Sleep onset,tier30-60 min,-6.06546425455344,0.554116781967133,0.668144398178351
+tier_diary,HDCZA (default),Wake-up time,(Intercept),33.3975744116123,5.86249489080902e-09,0.469907049232815
+tier_diary,HDCZA (default),Wake-up time,tier15-30 min,3.37584632065069,0.650398939056489,0.469907049232815
+tier_diary,HDCZA (default),Wake-up time,tier30-60 min,10.4472007124374,0.219663155501511,0.469907049232815
+tier_diary,HDCZA (default),SPT duration,(Intercept),76.570072876543,1.1015638427404e-26,0.363527582392746
+tier_diary,HDCZA (default),SPT duration,tier15-30 min,-10.7278847128535,0.225370256219241,0.363527582392746
+tier_diary,HDCZA (default),SPT duration,tier30-60 min,-10.9916251399775,0.273318724384516,0.363527582392746
+tier_nonwear,HDCZA (optimised),Sleep onset,(Intercept),34.8477207467171,7.00197877361989e-17,0.183169106322796
+tier_nonwear,HDCZA (optimised),Sleep onset,tierwrist non-wear in SPT > 0,8.26316564279067,0.19547766726878,0.183169106322796
+tier_nonwear,HDCZA (optimised),Sleep onset,tiernot available (first night),11.2189000270882,0.113910578225338,0.183169106322796
+tier_nonwear,HDCZA (optimised),Wake-up time,(Intercept),28.3555242043511,2.52710129706699e-10,0.0615244482155833
+tier_nonwear,HDCZA (optimised),Wake-up time,tierwrist non-wear in SPT > 0,6.64964885114699,0.253605450720948,0.0615244482155833
+tier_nonwear,HDCZA (optimised),Wake-up time,tiernot available (first night),14.4983240762713,0.0223706759748527,0.0615244482155833
+tier_nonwear,HDCZA (optimised),SPT duration,(Intercept),51.4247687123104,7.70807016590838e-22,0.10887541437128
+tier_nonwear,HDCZA (optimised),SPT duration,tierwrist non-wear in SPT > 0,8.13075858610999,0.240564877308889,0.10887541437128
+tier_nonwear,HDCZA (optimised),SPT duration,tiernot available (first night),15.0383204170321,0.0475217345018576,0.10887541437128
+tier_nonwear,HorAngle (optimised),Sleep onset,(Intercept),41.5227471661874,6.00002407451761e-23,0.936909220604738
+tier_nonwear,HorAngle (optimised),Sleep onset,tierwrist non-wear in SPT > 0,1.74844247446902,0.774473487928297,0.936909220604738
+tier_nonwear,HorAngle (optimised),Sleep onset,tiernot available (first night),-0.982124684649639,0.884701911409633,0.936909220604738
+tier_nonwear,HorAngle (optimised),Wake-up time,(Intercept),33.394922705393,8.34132357934668e-15,0.624816707269506
+tier_nonwear,HorAngle (optimised),Wake-up time,tierwrist non-wear in SPT > 0,-4.7532112074997,0.392022649419017,0.624816707269506
+tier_nonwear,HorAngle (optimised),Wake-up time,tiernot available (first night),-3.94234269569684,0.514937757048061,0.624816707269506
+tier_nonwear,HorAngle (optimised),SPT duration,(Intercept),61.8936569585447,6.02228258560783e-31,0.966263765654097
+tier_nonwear,HorAngle (optimised),SPT duration,tierwrist non-wear in SPT > 0,1.79481683819832,0.794252843017892,0.966263765654097
+tier_nonwear,HorAngle (optimised),SPT duration,tiernot available (first night),0.300491144648032,0.968356304124339,0.966263765654097
+tier_nonwear,HDCZA (default),Sleep onset,(Intercept),55.3613203834872,2.12385096599171e-18,0.968066258044152
+tier_nonwear,HDCZA (default),Sleep onset,tierwrist non-wear in SPT > 0,-2.21491138009419,0.809870890721517,0.968066258044152
+tier_nonwear,HDCZA (default),Sleep onset,tiernot available (first night),-1.41084554464956,0.889679240683696,0.968066258044152
+tier_nonwear,HDCZA (default),Wake-up time,(Intercept),39.1675484211855,1.03007510767662e-12,0.458850263321398
+tier_nonwear,HDCZA (default),Wake-up time,tierwrist non-wear in SPT > 0,-5.26980824059367,0.482880753328743,0.458850263321398
+tier_nonwear,HDCZA (default),Wake-up time,tiernot available (first night),-9.62926339486507,0.241307639926063,0.458850263321398
+tier_nonwear,HDCZA (default),SPT duration,(Intercept),70.6003728177761,1.41257960234607e-25,0.847001999886539
+tier_nonwear,HDCZA (default),SPT duration,tierwrist non-wear in SPT > 0,4.73471418796566,0.596647377637513,0.847001999886539
+tier_nonwear,HDCZA (default),SPT duration,tiernot available (first night),-0.914187246502211,0.925926535878516,0.847001999886539

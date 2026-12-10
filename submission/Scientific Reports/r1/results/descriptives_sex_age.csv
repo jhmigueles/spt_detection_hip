@@ -1,0 +1,5 @@
+cohort,set,n,n_missing_sex,n_female,pct_female,age_mean,age_sd
+ActiveBrains (children),all participants with hip data,109,0,44,40.4,10,1.1
+ACTIBATE (adults),all participants with hip data,193,0,124,64.2,22.1,2.2
+ActiveBrains (children),"test set, >=1 valid night",43,0,16,37.2,9.9,1.1
+ACTIBATE (adults),"test set, >=1 valid night",77,0,48,62.3,22,2.2

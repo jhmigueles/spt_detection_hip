@@ -1,0 +1,9 @@
+data/
+results/
+paper/
+.Rproj.user/
+submission/**/results/
+submission/**/*.docx
+submission/**/*.pdf
+*.RData
+*.rds

@@ -1,0 +1,9 @@
+model,n_nights,n_participants
+hdcza_sleeponset_signed,657,119
+hdcza_sleeponset_absolute,657,119
+hdcza_wakeup_signed,657,119
+hdcza_wakeup_absolute,657,119
+horangle_sleeponset_signed,657,119
+horangle_sleeponset_absolute,657,119
+horangle_wakeup_signed,657,119
+horangle_wakeup_absolute,657,119

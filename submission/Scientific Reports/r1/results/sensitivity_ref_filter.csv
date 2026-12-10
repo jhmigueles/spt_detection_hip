@@ -1,0 +1,13 @@
+sample,algorithm,outcome,n_nights,n_participants,bias,bias_lo,bias_hi,bias_p,loa_lo,loa_hi,rmse_pooled
+with filter,hdcza,sleeponset,663,120,-10.84,-17.94,-3.75,0,-160.96,139.27,77.38
+with filter,hdcza,wakeup,663,120,1.26,-5.16,7.67,0.7,-141.21,143.72,72.65
+with filter,hdcza,SptDuration,663,120,11.28,0.84,21.73,0.03,-171.24,193.8,94.08
+with filter,horangle,sleeponset,663,120,-13.1,-20.75,-5.44,0,-160.84,134.65,76.47
+with filter,horangle,wakeup,663,120,5.61,-1.09,12.31,0.1,-128.85,140.08,68.83
+with filter,horangle,SptDuration,663,120,18.84,8.44,29.24,0,-166.29,203.97,96.5
+without filter,hdcza,sleeponset,794,121,-11.81,-18.42,-5.2,0,-155.76,132.14,74.3
+without filter,hdcza,wakeup,794,121,2.66,-2.97,8.3,0.35,-131.24,136.56,68.3
+without filter,hdcza,SptDuration,794,121,14.48,4.96,24.01,0,-160.99,189.96,90.5
+without filter,horangle,sleeponset,794,121,-15.9,-22.92,-8.88,0,-159.82,128.02,74.87
+without filter,horangle,wakeup,794,121,6.25,0.13,12.38,0.05,-129.74,142.24,69.58
+without filter,horangle,SptDuration,794,121,22.17,12.62,31.73,0,-163.05,207.4,96.92

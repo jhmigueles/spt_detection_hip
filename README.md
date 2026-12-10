@@ -56,7 +56,19 @@ Install required packages using the provided environment file:
 
 -   Main script to run the optimization: `scripts/nested_bayesian_optimization.R`
 
--   Manuscript tables and figures derived from: `scripts/manuscript_analysis.R`
+-   Manuscript tables and figures derived from: 
+
+    -   `scripts/tab_quintiles_confusion.R`
+
+    -   `scripts/tab_nights_by_error.R`
+
+    -   `scripts/tab_lmm confounders.R`
+
+    -   `scripts/fig_bland_altman.R`
+
+    -   `scripts/fig_nights_examples.R`
+
+    -   `scripts/fig_optimization.R`
 
 ## Figures and Tables
 
